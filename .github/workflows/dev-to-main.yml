@@ -6,6 +6,10 @@ on:
             - dev
     workflow_dispatch:
 
+permissions:
+    contents: read
+    pull-requests: write
+
 env:
     MESSAGE: merge branch `${{ github.head_ref || github.ref_name }}` to `main`
 
@@ -13,12 +17,13 @@ jobs:
     pull-request:
         name: Open pull request
         runs-on: ubuntu-latest
+        timeout-minutes: 10
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
 
             - name: Open pull request
-              uses: repo-sync/pull-request@v2
+              uses: repo-sync/pull-request@7e79a9f5dc3ad0ce53138f01df2fad14a04831c5 # v2.12.1
               with:
                   destination_branch: 'main'
                   pr_title: 'chore: ${{ env.MESSAGE }}'
