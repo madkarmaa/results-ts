@@ -19,4 +19,4 @@ Expect an acknowledgement within 72 hours and a resolution or status update with
 
 ## Scope
 
-`results-ts` has no runtime dependencies. The library does not access the network or file system. Its methods can invoke callbacks supplied by the caller.
+`results-ts` has no runtime dependencies and does not access the network or file system.

@@ -9,8 +9,6 @@ body:
       id: bug_description
       attributes:
           label: What happened?
-          description: Describe the unexpected behavior.
-          placeholder: Describe the unexpected behavior.
       validations:
           required: true
 
@@ -18,16 +16,14 @@ body:
       id: expected_behavior
       attributes:
           label: What did you expect?
-          description: Describe what you expected to happen.
-          placeholder: Describe what you expected to happen.
       validations:
           required: true
 
     - type: textarea
       id: reproduction_steps
       attributes:
-          label: 'Short code snippet to reproduce the issue'
-          description: Include the imports and setup needed to run the example.
+          label: 'Code to reproduce the issue'
+          description: Include imports and setup.
           render: typescript
       validations:
           required: true
@@ -36,7 +32,6 @@ body:
       id: library_version
       attributes:
           label: 'Library version'
-          description: Enter the installed results-ts version.
           placeholder: '1.0.0'
       validations:
           required: true
