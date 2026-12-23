@@ -130,13 +130,17 @@ for (const source of program.getSourceFiles()) {
                 }
             }
             if (access.name.text === 'then') {
-                const type = checker.typeToString(
-                    checker.getTypeAtLocation(access.expression)
-                );
+                const receiver = checker.getTypeAtLocation(access.expression);
+                const types = (
+                    receiver.isUnion() ? receiver.types : [receiver]
+                ).map((type) => checker.typeToString(type));
                 for (const family of ['AsyncOption', 'AsyncResult']) {
                     if (
-                        type.startsWith(`${family}<`) ||
-                        type.startsWith(`${family}Impl<`)
+                        types.some(
+                            (type) =>
+                                type.startsWith(`${family}<`) ||
+                                type.startsWith(`${family}Impl<`)
+                        )
                     ) {
                         destination.add(`${family}.then`);
                     }
