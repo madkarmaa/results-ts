@@ -1,5 +1,6 @@
 import { AsyncResultImpl } from './async-result';
 import {
+    backing,
     isOptionOperand,
     isAsyncOptionOperand,
     combineConcurrently
@@ -9,7 +10,7 @@ import type { AsyncOption, AsyncResult, Option, Result } from './types';
 export type { AsyncOption } from './types';
 
 export class AsyncOptionImpl<T> implements AsyncOption<T> {
-    constructor(private readonly promise: PromiseLike<Option<T>>) {}
+    constructor(readonly promise: PromiseLike<Option<T>>) {}
 
     toString(): Promise<string> {
         return this.then((opt) => opt.toString());
@@ -69,7 +70,9 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
     }
 
     mapAsync<U>(f: (val: T) => PromiseLike<U>): AsyncOption<U> {
-        return new AsyncOptionImpl(this.then((opt) => opt.mapAsync(f)));
+        return new AsyncOptionImpl(
+            this.then((opt) => backing(opt.mapAsync(f)))
+        );
     }
 
     inspect(f: (val: T) => void): AsyncOption<T> {
@@ -77,7 +80,9 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
     }
 
     inspectAsync(f: (val: T) => PromiseLike<void>): AsyncOption<T> {
-        return new AsyncOptionImpl(this.then((opt) => opt.inspectAsync(f)));
+        return new AsyncOptionImpl(
+            this.then((opt) => backing(opt.inspectAsync(f)))
+        );
     }
 
     mapOr<U>(defaultVal: U, f: (val: T) => U): Promise<U> {
@@ -104,7 +109,9 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
     }
 
     okOrElseAsync<E>(errF: () => PromiseLike<E>): AsyncResult<T, E> {
-        return new AsyncResultImpl(this.then((opt) => opt.okOrElseAsync(errF)));
+        return new AsyncResultImpl(
+            this.then((opt) => backing(opt.okOrElseAsync(errF)))
+        );
     }
 
     async *iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown> {
@@ -123,7 +130,9 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
     }
 
     andThenAsync<U>(f: (val: T) => PromiseLike<Option<U>>): AsyncOption<U> {
-        return new AsyncOptionImpl(this.then((opt) => opt.andThenAsync(f)));
+        return new AsyncOptionImpl(
+            this.then((opt) => backing(opt.andThenAsync(f)))
+        );
     }
 
     filter(predicate: (val: T) => boolean): AsyncOption<T> {
@@ -132,7 +141,7 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
 
     filterAsync(predicate: (val: T) => PromiseLike<boolean>): AsyncOption<T> {
         return new AsyncOptionImpl(
-            this.then((opt) => opt.filterAsync(predicate))
+            this.then((opt) => backing(opt.filterAsync(predicate)))
         );
     }
 
@@ -147,7 +156,9 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
     }
 
     orElseAsync<T2>(f: () => PromiseLike<Option<T2>>): AsyncOption<T | T2> {
-        return new AsyncOptionImpl(this.then((opt) => opt.orElseAsync(f)));
+        return new AsyncOptionImpl(
+            this.then((opt) => backing(opt.orElseAsync(f)))
+        );
     }
 
     xor<T2>(optb: Option<T2> | PromiseLike<Option<T2>>): AsyncOption<T | T2> {

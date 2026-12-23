@@ -9,10 +9,8 @@ export function isOptionOperand<T>(
     value: Option<T> | PromiseLike<Option<T>>
 ): value is Option<T> {
     return (
-        ((typeof value === 'object' && value !== null) ||
-            typeof value === 'function') &&
-        '_isSome' in value &&
-        typeof value._isSome === 'boolean'
+        typeof (value as Partial<Option<T>> | null | undefined)?._isSome ===
+        'boolean'
     );
 }
 
@@ -20,10 +18,8 @@ export function isResultOperand<T, E>(
     value: Result<T, E> | PromiseLike<Result<T, E>>
 ): value is Result<T, E> {
     return (
-        ((typeof value === 'object' && value !== null) ||
-            typeof value === 'function') &&
-        '_isOk' in value &&
-        typeof value._isOk === 'boolean'
+        typeof (value as Partial<Result<T, E>> | null | undefined)?._isOk ===
+        'boolean'
     );
 }
 
@@ -70,6 +66,14 @@ export function isAsyncResultOperand<T, E>(
         'promise' in value &&
         isPromiseLike(value.promise)
     );
+}
+
+// Chained callbacks return the native promise inside a wrapper, so the engine
+// adopts it directly instead of calling the wrapper's own then method.
+export function backing<T>(
+    value: PromiseLike<T> & { readonly promise?: PromiseLike<T> }
+): PromiseLike<T> {
+    return value.promise ?? value;
 }
 
 export function resolveOptionOperand<T>(

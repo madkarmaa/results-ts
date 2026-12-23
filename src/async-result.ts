@@ -1,5 +1,6 @@
 import { AsyncOptionImpl } from './async-option';
 import {
+    backing,
     isResultOperand,
     isAsyncResultOperand,
     combineConcurrently
@@ -10,7 +11,7 @@ export { catchUnwindAsync } from './catch-unwind-async';
 export type { AsyncResult } from './types';
 
 export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
-    constructor(private readonly promise: PromiseLike<Result<T, E>>) {}
+    constructor(readonly promise: PromiseLike<Result<T, E>>) {}
 
     toString(): Promise<string> {
         return this.then((res) => res.toString());
@@ -58,7 +59,9 @@ export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
     }
 
     mapAsync<U>(f: (val: T) => PromiseLike<U>): AsyncResult<U, E> {
-        return new AsyncResultImpl(this.then((res) => res.mapAsync(f)));
+        return new AsyncResultImpl(
+            this.then((res) => backing(res.mapAsync(f)))
+        );
     }
 
     mapOr<U>(fallback: U, f: (val: T) => U): Promise<U> {
@@ -81,7 +84,9 @@ export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
     }
 
     mapErrAsync<F>(f: (err: E) => PromiseLike<F>): AsyncResult<T, F> {
-        return new AsyncResultImpl(this.then((res) => res.mapErrAsync(f)));
+        return new AsyncResultImpl(
+            this.then((res) => backing(res.mapErrAsync(f)))
+        );
     }
 
     inspect(f: (val: T) => void): AsyncResult<T, E> {
@@ -89,7 +94,9 @@ export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
     }
 
     inspectAsync(f: (val: T) => PromiseLike<void>): AsyncResult<T, E> {
-        return new AsyncResultImpl(this.then((res) => res.inspectAsync(f)));
+        return new AsyncResultImpl(
+            this.then((res) => backing(res.inspectAsync(f)))
+        );
     }
 
     inspectErr(f: (err: E) => void): AsyncResult<T, E> {
@@ -97,7 +104,9 @@ export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
     }
 
     inspectErrAsync(f: (err: E) => PromiseLike<void>): AsyncResult<T, E> {
-        return new AsyncResultImpl(this.then((res) => res.inspectErrAsync(f)));
+        return new AsyncResultImpl(
+            this.then((res) => backing(res.inspectErrAsync(f)))
+        );
     }
 
     async *iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown> {
@@ -136,7 +145,9 @@ export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
     andThenAsync<U, F>(
         f: (val: T) => PromiseLike<Result<U, F>>
     ): AsyncResult<U, E | F> {
-        return new AsyncResultImpl(this.then((res) => res.andThenAsync(f)));
+        return new AsyncResultImpl(
+            this.then((res) => backing(res.andThenAsync(f)))
+        );
     }
 
     or<T2, F>(
@@ -167,7 +178,9 @@ export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
     orElseAsync<T2, F>(
         f: (err: E) => PromiseLike<Result<T2, F>>
     ): AsyncResult<T | T2, F> {
-        return new AsyncResultImpl(this.then((res) => res.orElseAsync(f)));
+        return new AsyncResultImpl(
+            this.then((res) => backing(res.orElseAsync(f)))
+        );
     }
 
     unwrapOr<T2>(fallback: T2): Promise<T | T2> {
