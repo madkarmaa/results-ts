@@ -1,4 +1,4 @@
-import type { AndResult, OrResult, ResultOperand } from './operands';
+import type { AndResult, NotAny, OrResult, ResultOperand } from './operands';
 import type { AsyncOption } from './async-option';
 import type { Option, Result } from '../companions';
 
@@ -179,7 +179,7 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     and<U, E2>(res: PromiseLike<Result<U, E2>>): AsyncResult<U, E | E2>;
     and<Self extends ResultOperand, Other extends ResultOperand>(
         this: Self,
-        res: Other
+        res: NotAny<Other>
     ): AndResult<Self, Other>;
     and<U, E2>(
         res: Result<U, E2> | PromiseLike<Result<U, E2>>
@@ -206,7 +206,7 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     or<T2, F>(res: PromiseLike<Result<T2, F>>): AsyncResult<T | T2, F>;
     or<Self extends ResultOperand, Other extends ResultOperand>(
         this: Self,
-        res: Other
+        res: NotAny<Other>
     ): OrResult<Self, Other>;
     or<T2, F>(
         res: Result<T2, F> | PromiseLike<Result<T2, F>>

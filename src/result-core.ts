@@ -34,15 +34,8 @@ export abstract class ResultCore<T, E> {
 
     [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
         return this._isOk
-            ? inspectVariant(this, 'Ok', this.unwrap(), depth, options, inspect)
-            : inspectVariant(
-                  this,
-                  'Err',
-                  this.unwrapErr(),
-                  depth,
-                  options,
-                  inspect
-              );
+            ? inspectVariant('Ok', this.unwrap(), depth, options, inspect)
+            : inspectVariant('Err', this.unwrapErr(), depth, options, inspect);
     }
 
     [Symbol.iterator](): IterableIterator<T> {

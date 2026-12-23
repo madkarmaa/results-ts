@@ -43,6 +43,7 @@ export type Option<T> = SomeOption<T> | NoneOption<T>;
  */
 export type Result<T, E> = OkResult<T, E> | ErrResult<T, E>;
 
+function optionFromIter<T>(iter: Iterable<Option<T>>): Option<T[]>;
 function optionFromIter<O extends Option<unknown>>(
     iter: Iterable<O>
 ): Option<SomeOf<O>[]>;
@@ -57,6 +58,7 @@ function optionFromIter(iter: Iterable<Option<unknown>>): Option<unknown[]> {
     return Some(values);
 }
 
+function resultFromIter<T, E>(iter: Iterable<Result<T, E>>): Result<T[], E>;
 function resultFromIter<R extends Result<unknown, unknown>>(
     iter: Iterable<R>
 ): Result<OkOf<R>[], ErrOf<R>>;

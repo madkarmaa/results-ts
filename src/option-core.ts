@@ -49,14 +49,7 @@ export abstract class OptionCore<T> {
 
     [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
         return this._isSome
-            ? inspectVariant(
-                  this,
-                  'Some',
-                  this.unwrap(),
-                  depth,
-                  options,
-                  inspect
-              )
+            ? inspectVariant('Some', this.unwrap(), depth, options, inspect)
             : 'None';
     }
 

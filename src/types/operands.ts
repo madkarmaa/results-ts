@@ -13,6 +13,9 @@ export type ResultOperand =
 /** @internal */
 export type OptionOperand = Option<unknown> | PromiseLike<Option<unknown>>;
 
+/** `never` for `any`, which would match this overload before the plain ones. @internal */
+export type NotAny<T> = 0 extends 1 & T ? never : T;
+
 /** @internal */
 type Settled<C> = C extends PromiseLike<infer Inner> ? Inner : C;
 /** @internal */
