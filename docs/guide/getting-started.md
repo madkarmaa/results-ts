@@ -118,6 +118,9 @@ const ports = Result.fromIter(['80', '443'].map(parsePort)); // Ok([80, 443])
 const failed = Result.fromIter(['80', 'http'].map(parsePort)); // Err('Invalid port: http')
 ```
 
+> [!NOTE]
+> `Option` and `Result` are values as well as types, as in Rust. Keep these names for the library and rename what clashes with them: call your own component `ResultCard` instead of `Result`, and create browser options with `new window.Option()`.
+
 `for...of` and spread read the contained value, or nothing for [`Err`](../api/functions/Err.md) and [`None`](../api/functions/None.md). Use `for await...of` with async wrappers. `console.log` prints the variant and its value in Node.js and Bun, such as `Ok({ id: 1 })`. If you print with a `depth` above 4 or without a limit, object payloads appear as `{ Ok: { id: 1 } }`, so that circular references can be marked.
 
 [`Result.eq()`](../api/interfaces/ResultMethods.md#eq) and [`Option.eq()`](../api/interfaces/OptionMethods.md#eq) compare two containers by value, including nested ones. They compare other payloads with `===` unless you pass a comparison function:
