@@ -1,7 +1,6 @@
-import type { Option } from '../option';
-import type { Result } from '../result';
-
-export * from './either';
+import { InvalidArgumentError } from '../errors';
+import type { Option } from '../types/option';
+import type { Result } from '../types/result';
 
 // Share the resolved promise. Each .then call still queues its own reaction.
 export const ASYNC_START: Promise<void> = Promise.resolve();
@@ -70,6 +69,33 @@ export function isAsyncResultOperand<T, E>(
         typeof value.isErr === 'function' &&
         'promise' in value &&
         isPromiseLike(value.promise)
+    );
+}
+
+export function resolveOptionOperand<T>(
+    value: PromiseLike<Option<T>>
+): PromiseLike<Option<T>> {
+    if (!isPromiseLike(value))
+        throw new InvalidArgumentError('Argument must be an Option');
+    return isAsyncOptionOperand(value) ? value : Promise.resolve(value);
+}
+
+export function resolveResultOperand<T, E>(
+    value: PromiseLike<Result<T, E>>
+): PromiseLike<Result<T, E>> {
+    if (!isPromiseLike(value))
+        throw new InvalidArgumentError('Argument must be a Result');
+    return isAsyncResultOperand(value) ? value : Promise.resolve(value);
+}
+
+// Resolve both sides concurrently, then combine them.
+export function combineConcurrently<L, R, C>(
+    left: PromiseLike<L>,
+    right: PromiseLike<R>,
+    combine: (left: L, right: R) => C
+): Promise<C> {
+    return Promise.all([left, right]).then(([left, right]) =>
+        combine(left, right)
     );
 }
 
