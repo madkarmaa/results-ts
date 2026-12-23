@@ -1,6 +1,6 @@
 // Behaviour shared by the awaitable wrappers around `Option` and `Result`.
 export abstract class AsyncContainer<C, T> implements PromiseLike<C> {
-    constructor(readonly promise: PromiseLike<C>) {}
+    abstract readonly promise: PromiseLike<C>;
 
     abstract iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown>;
 

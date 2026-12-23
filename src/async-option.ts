@@ -10,10 +10,11 @@ import type { AsyncOption, AsyncResult, Option, Result } from './types';
 
 export type { AsyncOption } from './types';
 
-export class AsyncOptionImpl<T>
-    extends AsyncContainer<Option<T>, T>
-    implements AsyncOption<T>
-{
+export interface AsyncOptionImpl<T> extends AsyncContainer<Option<T>, T> {}
+
+export class AsyncOptionImpl<T> implements AsyncOption<T> {
+    constructor(readonly promise: PromiseLike<Option<T>>) {}
+
     isSome(): Promise<boolean> {
         return this.then((opt) => opt.isSome());
     }
@@ -208,3 +209,6 @@ export class AsyncOptionImpl<T>
         return this.then((opt) => opt.match(handlers));
     }
 }
+
+// As in option.ts and result.ts, `extends` would slow down construction in V8.
+Object.setPrototypeOf(AsyncOptionImpl.prototype, AsyncContainer.prototype);

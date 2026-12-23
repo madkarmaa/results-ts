@@ -11,10 +11,14 @@ import type { AsyncOption, AsyncResult, Option, Result } from './types';
 export { catchUnwindAsync } from './catch-unwind-async';
 export type { AsyncResult } from './types';
 
-export class AsyncResultImpl<T, E>
-    extends AsyncContainer<Result<T, E>, T>
-    implements AsyncResult<T, E>
-{
+export interface AsyncResultImpl<T, E> extends AsyncContainer<
+    Result<T, E>,
+    T
+> {}
+
+export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
+    constructor(readonly promise: PromiseLike<Result<T, E>>) {}
+
     isOk(): Promise<boolean> {
         return this.then((res) => res.isOk());
     }
@@ -206,3 +210,6 @@ export class AsyncResultImpl<T, E>
         return this.then((res) => res.match(handlers));
     }
 }
+
+// As in option.ts and result.ts, `extends` would slow down construction in V8.
+Object.setPrototypeOf(AsyncResultImpl.prototype, AsyncContainer.prototype);
