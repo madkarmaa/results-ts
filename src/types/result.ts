@@ -41,7 +41,7 @@ export interface ResultMethods<T, E> {
      * Returns `true` if the result is `Ok` and its value matches the predicate.
      */
     isOkAnd<U extends T>(f: (val: T) => val is U): this is OkResult<U, E>;
-    isOkAnd(f: (val: T) => boolean): this is OkResult<T, E>;
+    isOkAnd(f: (val: T) => boolean): boolean;
 
     /**
      * Returns `true` if the result is `Err`.
@@ -52,7 +52,7 @@ export interface ResultMethods<T, E> {
      * Returns `true` if the result is `Err` and its value matches the predicate.
      */
     isErrAnd<F extends E>(f: (err: E) => err is F): this is ErrResult<T, F>;
-    isErrAnd(f: (err: E) => boolean): this is ErrResult<T, E>;
+    isErrAnd(f: (err: E) => boolean): boolean;
 
     /**
      * Converts from `Result<T, E>` to `Option<T>`.
@@ -137,19 +137,19 @@ export interface ResultMethods<T, E> {
      *
      * The iterator yields one value if the result is `Ok`, otherwise none.
      */
-    iter(): Iterable<T>;
+    iter(): IterableIterator<T>;
 
     /**
      * Returns the contained `Ok` value.
      *
-     * @throws `PanicError` with `msg` and the error value on `Err`.
+     * @throws `PanicError` with `msg` on `Err`. Its `cause` is the error value.
      */
     expect(msg: string): T;
 
     /**
      * Returns the contained `Ok` value.
      *
-     * @throws `PanicError` with the error value on `Err`.
+     * @throws `PanicError` on `Err`. Its `cause` is the error value.
      */
     unwrap(): T;
 
