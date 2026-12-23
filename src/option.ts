@@ -297,29 +297,36 @@ function isSomeValue<T>(value: T | NoneValue): value is T {
     return value !== noneValue;
 }
 
-type AsyncInsertionState<T> = {
-    promise: Promise<T> | undefined;
-    pendingToken: number;
-    mutationVersion: number;
-};
-
 class OptionImpl<T> implements OptionMethods<T> {
     #state: T | NoneValue;
-    // Retain this record once allocated so in-flight insertions observe every
-    // later invalidation, even after the pending promise has been cleared.
-    #insertion?: AsyncInsertionState<T>;
+    // Every mutation clears this, so a pending insertion always implies None.
+    #pendingInsertion: Promise<T> | undefined;
 
     static name = 'Option';
     constructor(state: T | NoneValue) {
         this.#state = state;
     }
 
-    #invalidatePendingInsert(): void {
-        const insertion = this.#insertion;
-        if (!insertion) return;
-        insertion.mutationVersion += 1;
-        insertion.pendingToken += 1;
-        insertion.promise = undefined;
+    #exchange(state: T | NoneValue): T | NoneValue {
+        const previous = this.#state;
+        this.#pendingInsertion = undefined;
+        this.#state = state;
+        return previous;
+    }
+
+    // Insert `value` unless a later mutation or insertion supplied one first.
+    #settleInsertion(value: T, insertion: Promise<T>): T | Promise<T> {
+        const state = this.#state;
+        if (isSomeValue(state)) return state;
+
+        const pending = this.#pendingInsertion;
+        if (pending && pending !== insertion) {
+            const settle = () => this.#settleInsertion(value, insertion);
+            return pending.then(settle, settle);
+        }
+
+        this.#exchange(value);
+        return value;
     }
 
     get _isSome(): boolean {
@@ -659,33 +666,24 @@ class OptionImpl<T> implements OptionMethods<T> {
     }
 
     insert(value: T): T {
-        this.#invalidatePendingInsert();
-        this.#state = value;
+        this.#exchange(value);
         return value;
     }
 
     getOrInsert(value: T): T {
-        this.#invalidatePendingInsert();
-
         const state = this.#state;
-        if (isSomeValue(state)) return state;
-
-        this.#state = value;
-        return value;
+        return isSomeValue(state) ? state : this.insert(value);
     }
 
     getOrInsertWith(f: () => T): T {
         if (typeof f !== 'function')
             throw new InvalidArgumentError('Argument must be a function');
 
-        this.#invalidatePendingInsert();
-
         const state = this.#state;
         if (isSomeValue(state)) return state;
 
-        const value = f();
-        this.#state = value;
-        return value;
+        this.#pendingInsertion = undefined;
+        return this.insert(f());
     }
 
     async getOrInsertWithAsync(f: () => PromiseLike<T>): Promise<T> {
@@ -694,97 +692,40 @@ class OptionImpl<T> implements OptionMethods<T> {
 
         const state = this.#state;
         if (isSomeValue(state)) return state;
+        if (this.#pendingInsertion) return this.#pendingInsertion;
 
-        // Ordinary synchronous options need no insertion coordination state.
-        const insertion = (this.#insertion ??= {
-            promise: undefined,
-            pendingToken: 0,
-            mutationVersion: 0
-        });
+        const insertion: Promise<T> = ASYNC_START.then(() => f()).then(
+            (value) => this.#settleInsertion(value, insertion)
+        );
+        this.#pendingInsertion = insertion;
 
-        if (insertion.promise) return insertion.promise;
-
-        const startMutationVersion = insertion.mutationVersion;
-
-        const pendingToken = insertion.pendingToken + 1;
-        insertion.pendingToken = pendingToken;
-
-        const insertPromise = ASYNC_START.then(() => f()).then((value) => {
-            if (
-                insertion.mutationVersion === startMutationVersion &&
-                insertion.pendingToken === pendingToken
-            ) {
-                insertion.mutationVersion += 1;
-                this.#state = value;
-                return value;
-            }
-
-            const current = this.#state;
-            if (isSomeValue(current)) return current;
-
-            const pending = insertion.promise;
-            if (pending && insertion.pendingToken !== pendingToken) {
-                return pending.then(() => {
-                    const latest = this.#state;
-                    if (isSomeValue(latest)) return latest;
-
-                    insertion.mutationVersion += 1;
-                    this.#state = value;
-                    return value;
-                });
-            }
-
-            insertion.mutationVersion += 1;
-            this.#state = value;
-            return value;
-        });
-
-        insertion.promise = insertPromise;
-
-        const clearPendingInsert = () => {
-            if (
-                insertion.pendingToken === pendingToken &&
-                insertion.promise === insertPromise
-            )
-                insertion.promise = undefined;
+        const clearPending = () => {
+            if (this.#pendingInsertion === insertion)
+                this.#pendingInsertion = undefined;
         };
-        void insertPromise.then(clearPendingInsert, clearPendingInsert);
+        void insertion.then(clearPending, clearPending);
 
-        return insertPromise;
+        return insertion;
     }
 
     take(): Option<T> {
-        this.#invalidatePendingInsert();
-        const state = this.#state;
-        if (isSomeValue(state)) {
-            this.#state = noneValue;
-            return Some(state);
-        }
-
-        return None();
+        return new OptionImpl(this.#exchange(noneValue));
     }
 
     takeIf(predicate: (val: T) => boolean): Option<T> {
         if (typeof predicate !== 'function')
             throw new InvalidArgumentError('Argument must be a function');
 
-        this.#invalidatePendingInsert();
+        this.#pendingInsertion = undefined;
         const state = this.#state;
-        if (isSomeValue(state) && predicate(state)) {
-            this.#state = noneValue;
-            return Some(state);
-        }
+        if (!isSomeValue(state) || !predicate(state)) return None();
 
-        return None();
+        this.#exchange(noneValue);
+        return Some(state);
     }
 
     replace(value: T): Option<T> {
-        this.#invalidatePendingInsert();
-        const state = this.#state;
-        this.#state = value;
-
-        if (isSomeValue(state)) return Some(state);
-        return None();
+        return new OptionImpl(this.#exchange(value));
     }
 
     flatten<U>(this: OptionImpl<Option<U>>): Option<U> {
