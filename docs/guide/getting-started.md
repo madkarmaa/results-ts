@@ -104,29 +104,29 @@ Call [`None()`](../api/functions/None.md) to create an absent value. Use [`None<
 
 ## Collecting, iterating, and comparing
 
-[`collectResults`](../api/functions/collectResults.md) and [`collectOptions`](../api/functions/collectOptions.md) turn many containers into one. They stop at the first [`Err`](../api/functions/Err.md) or [`None`](../api/functions/None.md):
+[`Result.fromIter`](../api/variables/Result.md#fromiter) and [`Option.fromIter`](../api/variables/Option.md#fromiter) turn many containers into one, like Rust's `from_iter` and `collect`. They stop at the first [`Err`](../api/functions/Err.md) or [`None`](../api/functions/None.md):
 
 ```typescript
-import { Err, Ok, collectResults } from 'results-ts';
+import { Err, Ok, Result } from 'results-ts';
 
 const parsePort = (text: string) => {
     const port = Number(text);
     return Number.isInteger(port) ? Ok(port) : Err(`Invalid port: ${text}`);
 };
 
-const ports = collectResults(['80', '443'].map(parsePort)); // Ok([80, 443])
-const failed = collectResults(['80', 'http'].map(parsePort)); // Err('Invalid port: http')
+const ports = Result.fromIter(['80', '443'].map(parsePort)); // Ok([80, 443])
+const failed = Result.fromIter(['80', 'http'].map(parsePort)); // Err('Invalid port: http')
 ```
 
 `for...of` and spread read the contained value, or nothing for [`Err`](../api/functions/Err.md) and [`None`](../api/functions/None.md). Use `for await...of` with async wrappers. `console.log` prints the variant and its value in Node.js and Bun.
 
-[`Result.equals()`](../api/interfaces/ResultMethods.md#equals) and [`Option.equals()`](../api/interfaces/OptionMethods.md#equals) compare two containers. They use `===` unless you pass a comparison function:
+[`Result.eq()`](../api/interfaces/ResultMethods.md#eq) and [`Option.eq()`](../api/interfaces/OptionMethods.md#eq) compare two containers by value, including nested ones. They compare other payloads with `===` unless you pass a comparison function:
 
 ```typescript
 import { Ok, Some } from 'results-ts';
 
-const same = Ok(1).equals(Ok(1)); // true
-const sameId = Some({ id: 1 }).equals(Some({ id: 1 }), (a, b) => a.id === b.id); // true
+const same = Ok(Some(1)).eq(Ok(Some(1))); // true
+const sameId = Some({ id: 1 }).eq(Some({ id: 1 }), (a, b) => a.id === b.id); // true
 ```
 
 ### Comparing results in tests
@@ -145,7 +145,7 @@ expect.addEqualityTesters([
         if (!isResult(a) || !isResult(b)) return undefined;
         const deepEqual = (x: unknown, y: unknown) =>
             this.equals(x, y, testers);
-        return a.equals(b, deepEqual, deepEqual);
+        return a.eq(b, deepEqual, deepEqual);
     }
 ]);
 ```

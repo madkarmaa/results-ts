@@ -1,8 +1,8 @@
+import type { Option, Result } from '../companions';
 import type { AndOption, OptionOperand, OrOption, ZipOption } from './operands';
 import type { Matched } from './matched';
 import type { AsyncOption } from './async-option';
 import type { AsyncResult } from './async-result';
-import type { Result } from './result';
 
 /**
  * Represents some value of type `T`.
@@ -13,20 +13,6 @@ export type SomeOption<T> = OptionMethods<T> & { readonly _isSome: true };
  * Represents the absence of a value of type `T`.
  */
 export type NoneOption<T> = OptionMethods<T> & { readonly _isSome: false };
-
-/**
- * `Option<T>` is either `Some(value)` with a value of type `T`, or `None`.
- * Use `match` to handle both variants.
- *
- * Invalid callbacks and operands throw errors. Callback exceptions propagate.
- *
- * `and`, `or`, `xor`, and `zip` return an `AsyncOption` for promise-like operands.
- * They capture the receiver's state at invocation and resolve the operand even
- * when its value is unused. Operand rejections propagate.
- *
- * @template T The contained value type.
- */
-export type Option<T> = SomeOption<T> | NoneOption<T>;
 
 export interface OptionMethods<T> {
     toString(): string;
@@ -147,10 +133,10 @@ export interface OptionMethods<T> {
     /**
      * Returns `true` if both options are `None`, or both are `Some` with equal values.
      *
-     * Values are compared with `===`. Pass `eq` to compare them another way,
-     * for example when they are objects or nested options.
+     * Nested options and results are compared with their own `eq`, and other
+     * values with `===`. Pass `someEq` to compare the values another way.
      */
-    equals<U>(other: Option<U>, eq?: (a: T, b: U) => boolean): boolean;
+    eq<U>(other: Option<U>, someEq?: (a: T, b: U) => boolean): boolean;
 
     /**
      * Returns `None` if the option is `None`, otherwise returns `optb`.

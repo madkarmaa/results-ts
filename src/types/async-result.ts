@@ -1,7 +1,6 @@
 import type { AndResult, OrResult, ResultOperand } from './operands';
 import type { AsyncOption } from './async-option';
-import type { Option } from './option';
-import type { Result } from './result';
+import type { Option, Result } from '../companions';
 
 /**
  * An awaitable wrapper around `Result<T, E>` with chainable methods.
@@ -135,9 +134,9 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     /**
      * Resolves to `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
      *
-     * Values and errors are compared with `===`, or with `okEq` and `errEq` if you pass them.
+     * Values and errors are compared as in `Result.eq`.
      */
-    equals<T2, E2>(
+    eq<T2, E2>(
         other: Result<T2, E2> | PromiseLike<Result<T2, E2>>,
         okEq?: (a: T, b: T2) => boolean,
         errEq?: (a: E, b: E2) => boolean
@@ -176,6 +175,8 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
      *
      * JavaScript evaluates the operand before the call. Use `andThen` to compute it only on `Ok`.
      */
+    and<U, E2>(res: Result<U, E2>): AsyncResult<U, E | E2>;
+    and<U, E2>(res: PromiseLike<Result<U, E2>>): AsyncResult<U, E | E2>;
     and<Self extends ResultOperand, Other extends ResultOperand>(
         this: Self,
         res: Other
@@ -201,6 +202,8 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
      *
      * JavaScript evaluates the operand before the call. Use `orElse` to compute it only on `Err`.
      */
+    or<T2, F>(res: Result<T2, F>): AsyncResult<T | T2, F>;
+    or<T2, F>(res: PromiseLike<Result<T2, F>>): AsyncResult<T | T2, F>;
     or<Self extends ResultOperand, Other extends ResultOperand>(
         this: Self,
         res: Other

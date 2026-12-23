@@ -66,9 +66,9 @@ AsyncOption has none of the mutation methods listed above. Await it to get an Op
 
 ## Collect, iterate, and compare
 
-- `collectResults(results)` returns `Ok` with every value or the first `Err`. `collectOptions(options)` returns `Some` with every value or `None`. Both stop reading at the first failure. For async results, use `collectResults(await Promise.all(results))`.
+- `Result.fromIter(results)` returns `Ok` with every value or the first `Err`. `Option.fromIter(options)` returns `Some` with every value or `None`. Both stop reading at the first failure. For async results, use `Result.fromIter(await Promise.all(results))`.
 - `for...of` and spread read the value of Ok or Some. Err and None yield nothing, so an error is skipped silently. Handle errors that matter with `match`.
-- `a.equals(b)` compares payloads with `===`. Pass a comparison function for objects and nested containers. Do not compare containers with `===`, which compares identity.
+- `a.eq(b)` compares nested containers by value and other payloads with `===`. Pass a comparison function for objects. Do not compare containers with `===`, which compares identity.
 
 ## Nesting and tuples
 

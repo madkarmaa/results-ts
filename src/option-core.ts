@@ -12,14 +12,14 @@ import {
     EMPTY_ITERATOR,
     OneItemIterator,
     isOptionOperand,
-    isResultOperand
+    isResultOperand,
+    payloadEq
 } from './utils';
 import {
     assertFunction,
     assertObject,
     assertString,
-    formatPayload,
-    strictEquals
+    formatPayload
 } from './utils/guards';
 import { INSPECT, type Inspect, inspectVariant } from './utils/inspect';
 import type {
@@ -49,7 +49,14 @@ export abstract class OptionCore<T> {
 
     [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
         return this._isSome
-            ? inspectVariant('Some', this.unwrap(), depth, options, inspect)
+            ? inspectVariant(
+                  this,
+                  'Some',
+                  this.unwrap(),
+                  depth,
+                  options,
+                  inspect
+              )
             : 'None';
     }
 
@@ -57,16 +64,16 @@ export abstract class OptionCore<T> {
         return this.iter();
     }
 
-    equals<U>(
+    eq<U>(
         other: Option<U>,
-        eq: (a: T, b: U) => boolean = strictEquals
+        someEq: (a: T, b: U) => boolean = payloadEq
     ): boolean {
-        assertFunction(eq, "Argument 'eq'");
+        assertFunction(someEq, "Argument 'someEq'");
         if (!isOptionOperand(other))
             throw new InvalidArgumentError('Argument must be an Option');
 
         if (this._isSome !== other._isSome) return false;
-        return !this._isSome || eq(this.unwrap(), other.unwrap());
+        return !this._isSome || someEq(this.unwrap(), other.unwrap());
     }
 
     isSome(): this is SomeOption<T> {

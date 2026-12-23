@@ -3,15 +3,15 @@ import {
     ASYNC_START,
     EMPTY_ITERATOR,
     OneItemIterator,
-    isResultOperand
+    isResultOperand,
+    payloadEq
 } from './utils';
 import {
     assertFunction,
     assertObject,
     assertString,
     describePayload,
-    formatPayload,
-    strictEquals
+    formatPayload
 } from './utils/guards';
 import { INSPECT, type Inspect, inspectVariant } from './utils/inspect';
 import type { ErrResult, Matched, OkResult, Result } from './types';
@@ -34,18 +34,25 @@ export abstract class ResultCore<T, E> {
 
     [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
         return this._isOk
-            ? inspectVariant('Ok', this.unwrap(), depth, options, inspect)
-            : inspectVariant('Err', this.unwrapErr(), depth, options, inspect);
+            ? inspectVariant(this, 'Ok', this.unwrap(), depth, options, inspect)
+            : inspectVariant(
+                  this,
+                  'Err',
+                  this.unwrapErr(),
+                  depth,
+                  options,
+                  inspect
+              );
     }
 
     [Symbol.iterator](): IterableIterator<T> {
         return this.iter();
     }
 
-    equals<T2, E2>(
+    eq<T2, E2>(
         other: Result<T2, E2>,
-        okEq: (a: T, b: T2) => boolean = strictEquals,
-        errEq: (a: E, b: E2) => boolean = strictEquals
+        okEq: (a: T, b: T2) => boolean = payloadEq,
+        errEq: (a: E, b: E2) => boolean = payloadEq
     ): boolean {
         assertFunction(okEq, "Argument 'okEq'");
         assertFunction(errEq, "Argument 'errEq'");

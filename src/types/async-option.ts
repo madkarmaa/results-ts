@@ -1,7 +1,6 @@
 import type { AndOption, OptionOperand, OrOption, ZipOption } from './operands';
 import type { AsyncResult } from './async-result';
-import type { Option } from './option';
-import type { Result } from './result';
+import type { Option, Result } from '../companions';
 
 /**
  * An awaitable wrapper around `Option<T>` with chainable methods.
@@ -145,16 +144,18 @@ export interface AsyncOption<T> extends PromiseLike<Option<T>> {
     /**
      * Resolves to `true` if both options are `None`, or both are `Some` with equal values.
      *
-     * Values are compared with `===`, or with `eq` if you pass it.
+     * Values are compared as in `Option.eq`.
      */
-    equals<U>(
+    eq<U>(
         other: Option<U> | PromiseLike<Option<U>>,
-        eq?: (a: T, b: U) => boolean
+        someEq?: (a: T, b: U) => boolean
     ): Promise<boolean>;
 
     /**
      * Returns `None` if the option is `None`, otherwise returns `optb`.
      */
+    and<U>(optb: Option<U>): AsyncOption<U>;
+    and<U>(optb: PromiseLike<Option<U>>): AsyncOption<U>;
     and<Self extends OptionOperand, Other extends OptionOperand>(
         this: Self,
         optb: Other
@@ -188,6 +189,8 @@ export interface AsyncOption<T> extends PromiseLike<Option<T>> {
     /**
      * Returns the option if it contains a value, otherwise returns `optb`.
      */
+    or<T2>(optb: Option<T2>): AsyncOption<T | T2>;
+    or<T2>(optb: PromiseLike<Option<T2>>): AsyncOption<T | T2>;
     or<Self extends OptionOperand, Other extends OptionOperand>(
         this: Self,
         optb: Other
@@ -207,6 +210,8 @@ export interface AsyncOption<T> extends PromiseLike<Option<T>> {
     /**
      * Returns `Some` if exactly one of `this`, `optb` is `Some`, otherwise returns `None`.
      */
+    xor<T2>(optb: Option<T2>): AsyncOption<T | T2>;
+    xor<T2>(optb: PromiseLike<Option<T2>>): AsyncOption<T | T2>;
     xor<Self extends OptionOperand, Other extends OptionOperand>(
         this: Self,
         optb: Other
@@ -234,6 +239,8 @@ export interface AsyncOption<T> extends PromiseLike<Option<T>> {
      *
      * Resolves to `Some([a, b])` if both options are `Some`, otherwise resolves to `None`.
      */
+    zip<U>(other: Option<U>): AsyncOption<[T, U]>;
+    zip<U>(other: PromiseLike<Option<U>>): AsyncOption<[T, U]>;
     zip<Self extends OptionOperand, Other extends OptionOperand>(
         this: Self,
         other: Other

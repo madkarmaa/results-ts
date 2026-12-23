@@ -1,7 +1,7 @@
+import type { Option, Result } from '../companions';
 import type { AndResult, OrResult, ResultOperand } from './operands';
 import type { Matched } from './matched';
 import type { AsyncResult } from './async-result';
-import type { Option } from './option';
 
 /**
  * Represents a successful `Result` containing a value of type `T`.
@@ -16,20 +16,6 @@ export type OkResult<T, E> = ResultMethods<T, E> & {
 export type ErrResult<T, E> = ResultMethods<T, E> & {
     readonly _isOk: false;
 };
-
-/**
- * `Result<T, E>` is either `Ok(value)` with a value of type `T`, or
- * `Err(error)` with an error of type `E`. Return it for recoverable failures.
- *
- * Invalid callbacks and operands throw errors. Callback exceptions propagate.
- *
- * `and` and `or` return an `AsyncResult` for promise-like operands. They resolve
- * the operand even when its value is unused. Operand rejections propagate.
- *
- * @template T - The success value type.
- * @template E - The error value type.
- */
-export type Result<T, E> = OkResult<T, E> | ErrResult<T, E>;
 
 export interface ResultMethods<T, E> {
     toString(): string;
@@ -149,10 +135,10 @@ export interface ResultMethods<T, E> {
     /**
      * Returns `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
      *
-     * Values and errors are compared with `===`. Pass `okEq` or `errEq` to compare
-     * them another way, for example when they are objects or nested results.
+     * Nested options and results are compared with their own `eq`, and other
+     * payloads with `===`. Pass `okEq` or `errEq` to compare them another way.
      */
-    equals<T2, E2>(
+    eq<T2, E2>(
         other: Result<T2, E2>,
         okEq?: (a: T, b: T2) => boolean,
         errEq?: (a: E, b: E2) => boolean

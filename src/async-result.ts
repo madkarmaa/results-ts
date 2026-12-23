@@ -99,13 +99,13 @@ export class AsyncResultImpl<T, E>
         if (res.isOk()) yield res.unwrap();
     }
 
-    equals<T2, E2>(
+    eq<T2, E2>(
         other: Result<T2, E2> | PromiseLike<Result<T2, E2>>,
         okEq?: (a: T, b: T2) => boolean,
         errEq?: (a: E, b: E2) => boolean
     ): Promise<boolean> {
         return combineConcurrently(this.promise, other, (left, right) =>
-            left.equals(right, okEq, errEq)
+            left.eq(right, okEq, errEq)
         );
     }
 

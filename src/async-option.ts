@@ -104,12 +104,12 @@ export class AsyncOptionImpl<T>
         if (opt.isSome()) yield opt.unwrap();
     }
 
-    equals<U>(
+    eq<U>(
         other: Option<U> | PromiseLike<Option<U>>,
-        eq?: (a: T, b: U) => boolean
+        someEq?: (a: T, b: U) => boolean
     ): Promise<boolean> {
         return combineConcurrently(this.promise, other, (left, right) =>
-            left.equals(right, eq)
+            left.eq(right, someEq)
         );
     }
 

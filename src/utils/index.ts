@@ -1,14 +1,15 @@
 import { InvalidArgumentError } from '../errors';
-import type { Option } from '../types/option';
-import type { Result } from '../types/result';
+import type { Option, Result } from '../companions';
 
 // Share the resolved promise. Each .then call still queues its own reaction.
 export const ASYNC_START: Promise<void> = Promise.resolve();
 
 export function isOptionOperand<T>(
     value: Option<T> | PromiseLike<Option<T>>
-): value is Option<T> {
-    const operand = value as Partial<Option<T>> | null | undefined;
+): value is Option<T>;
+export function isOptionOperand(value: unknown): value is Option<unknown>;
+export function isOptionOperand(value: unknown): value is Option<unknown> {
+    const operand = value as Partial<Option<unknown>> | null | undefined;
     return (
         typeof operand?._isSome === 'boolean' &&
         typeof operand.unwrap === 'function'
@@ -17,12 +18,27 @@ export function isOptionOperand<T>(
 
 export function isResultOperand<T, E>(
     value: Result<T, E> | PromiseLike<Result<T, E>>
-): value is Result<T, E> {
-    const operand = value as Partial<Result<T, E>> | null | undefined;
+): value is Result<T, E>;
+export function isResultOperand(
+    value: unknown
+): value is Result<unknown, unknown>;
+export function isResultOperand(
+    value: unknown
+): value is Result<unknown, unknown> {
+    const operand = value as
+        Partial<Result<unknown, unknown>> | null | undefined;
     return (
         typeof operand?._isOk === 'boolean' &&
         typeof operand.unwrap === 'function'
     );
+}
+
+// Nested containers compare by value, like Rust's PartialEq. Other payloads have
+// no equality of their own beyond `===`.
+export function payloadEq(a: unknown, b: unknown): boolean {
+    if (isOptionOperand(a) && isOptionOperand(b)) return a.eq(b);
+    if (isResultOperand(a) && isResultOperand(b)) return a.eq(b);
+    return a === b;
 }
 
 // Recognize native promises and structural thenables, including async wrappers.

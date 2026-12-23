@@ -29,7 +29,3 @@ export function formatPayload(value: unknown): string {
 export function describePayload(value: unknown): string {
     return typeof value === 'string' ? `"${value}"` : formatPayload(value);
 }
-
-export function strictEquals(a: unknown, b: unknown): boolean {
-    return a === b;
-}

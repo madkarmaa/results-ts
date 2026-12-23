@@ -4,13 +4,24 @@ export const INSPECT: unique symbol = Symbol.for('nodejs.util.inspect.custom');
 
 export type Inspect = (value: unknown, options: object) => string;
 
+// A nested inspect call forgets its parents, so cycles are tracked here.
+const printing = new Set<object>();
+
 export function inspectVariant(
+    container: object,
     name: string,
     payload: unknown,
     depth: number | null,
     options: object,
     inspect: Inspect
 ): string {
-    const nested = { ...options, depth: depth === null ? null : depth - 1 };
-    return `${name}(${inspect(payload, nested)})`;
+    if (printing.has(container)) return '[Circular]';
+
+    printing.add(container);
+    try {
+        const nested = { ...options, depth: depth === null ? null : depth - 1 };
+        return `${name}(${inspect(payload, nested)})`;
+    } finally {
+        printing.delete(container);
+    }
 }
