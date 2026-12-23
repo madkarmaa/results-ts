@@ -1,3 +1,4 @@
+import type { AndResult, OrResult, ResultOperand } from './operands';
 import type { Matched } from './matched';
 import type { AsyncResult } from './async-result';
 import type { Option } from './option';
@@ -175,6 +176,10 @@ export interface ResultMethods<T, E> {
      */
     and<U, E2>(res: Result<U, E2>): Result<U, E | E2>;
     and<U, E2>(res: PromiseLike<Result<U, E2>>): AsyncResult<U, E | E2>;
+    and<Self extends ResultOperand, Other extends ResultOperand>(
+        this: Self,
+        res: Other
+    ): AndResult<Self, Other>;
     and<U, E2>(
         res: Result<U, E2> | PromiseLike<Result<U, E2>>
     ): Result<U, E | E2> | AsyncResult<U, E | E2>;
@@ -198,6 +203,10 @@ export interface ResultMethods<T, E> {
      */
     or<T2, F>(res: Result<T2, F>): Result<T | T2, F>;
     or<T2, F>(res: PromiseLike<Result<T2, F>>): AsyncResult<T | T2, F>;
+    or<Self extends ResultOperand, Other extends ResultOperand>(
+        this: Self,
+        res: Other
+    ): OrResult<Self, Other>;
     or<T2, F>(
         res: Result<T2, F> | PromiseLike<Result<T2, F>>
     ): Result<T | T2, F> | AsyncResult<T | T2, F>;

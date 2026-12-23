@@ -1,3 +1,4 @@
+import type { AndResult, OrResult, ResultOperand } from './operands';
 import type { AsyncOption } from './async-option';
 import type { Option } from './option';
 import type { Result } from './result';
@@ -155,6 +156,10 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
      *
      * JavaScript evaluates the operand before the call. Use `andThen` to compute it only on `Ok`.
      */
+    and<Self extends ResultOperand, Other extends ResultOperand>(
+        this: Self,
+        res: Other
+    ): AndResult<Self, Other>;
     and<U, E2>(
         res: Result<U, E2> | PromiseLike<Result<U, E2>>
     ): AsyncResult<U, E | E2>;
@@ -176,6 +181,10 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
      *
      * JavaScript evaluates the operand before the call. Use `orElse` to compute it only on `Err`.
      */
+    or<Self extends ResultOperand, Other extends ResultOperand>(
+        this: Self,
+        res: Other
+    ): OrResult<Self, Other>;
     or<T2, F>(
         res: Result<T2, F> | PromiseLike<Result<T2, F>>
     ): AsyncResult<T | T2, F>;

@@ -1,3 +1,4 @@
+import type { AndOption, OptionOperand, OrOption, ZipOption } from './operands';
 import type { Matched } from './matched';
 import type { AsyncOption } from './async-option';
 import type { AsyncResult } from './async-result';
@@ -143,6 +144,10 @@ export interface OptionMethods<T> {
      */
     and<U>(optb: Option<U>): Option<U>;
     and<U>(optb: PromiseLike<Option<U>>): AsyncOption<U>;
+    and<Self extends OptionOperand, Other extends OptionOperand>(
+        this: Self,
+        optb: Other
+    ): AndOption<Self, Other>;
     and<U>(
         optb: Option<U> | PromiseLike<Option<U>>
     ): Option<U> | AsyncOption<U>;
@@ -176,6 +181,10 @@ export interface OptionMethods<T> {
      */
     or<T2>(optb: Option<T2>): Option<T | T2>;
     or<T2>(optb: PromiseLike<Option<T2>>): AsyncOption<T | T2>;
+    or<Self extends OptionOperand, Other extends OptionOperand>(
+        this: Self,
+        optb: Other
+    ): OrOption<Self, Other>;
     or<T2>(
         optb: Option<T2> | PromiseLike<Option<T2>>
     ): Option<T | T2> | AsyncOption<T | T2>;
@@ -195,6 +204,10 @@ export interface OptionMethods<T> {
      */
     xor<T2>(optb: Option<T2>): Option<T | T2>;
     xor<T2>(optb: PromiseLike<Option<T2>>): AsyncOption<T | T2>;
+    xor<Self extends OptionOperand, Other extends OptionOperand>(
+        this: Self,
+        optb: Other
+    ): OrOption<Self, Other>;
     xor<T2>(
         optb: Option<T2> | PromiseLike<Option<T2>>
     ): Option<T | T2> | AsyncOption<T | T2>;
@@ -258,6 +271,10 @@ export interface OptionMethods<T> {
      */
     zip<U>(other: Option<U>): Option<[T, U]>;
     zip<U>(other: PromiseLike<Option<U>>): AsyncOption<[T, U]>;
+    zip<Self extends OptionOperand, Other extends OptionOperand>(
+        this: Self,
+        other: Other
+    ): ZipOption<Self, Other>;
     zip<U>(
         other: Option<U> | PromiseLike<Option<U>>
     ): Option<[T, U]> | AsyncOption<[T, U]>;
