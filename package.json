@@ -8,24 +8,24 @@
     "main": "./dist/index.js",
     "devDependencies": {
         "@catppuccin/vitepress": "^0.1.4",
-        "@commitlint/cli": "^21.2.3",
-        "@commitlint/config-conventional": "^21.2.3",
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
         "@semantic-release/changelog": "^7.0.0",
         "@semantic-release/git": "^11.0.1",
-        "@types/bun": "^1.4.2",
-        "@types/node": "^26.6.4",
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.6.12",
         "husky": "^9.1.7",
-        "lint-staged": "^17.6.0",
+        "lint-staged": "^17.7.1",
         "mitata": "^1.0.34",
-        "prettier": "3.9.9",
+        "prettier": "3.10.3",
         "semantic-release": "^25.0.9",
-        "tsdown": "^0.23.0",
+        "tsdown": "^0.23.12",
         "typedoc": "^0.28.20",
-        "typedoc-plugin-markdown": "^4.13.1",
+        "typedoc-plugin-markdown": "^4.14.1",
         "typedoc-plugin-missing-exports": "^4.1.4",
         "typescript": "^6.0.3",
         "vitepress": "^1.6.4",
-        "vitest": "^5.0.3"
+        "vitest": "^5.1.2"
     },
     "exports": {
         ".": {
