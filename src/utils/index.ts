@@ -8,18 +8,20 @@ export const ASYNC_START: Promise<void> = Promise.resolve();
 export function isOptionOperand<T>(
     value: Option<T> | PromiseLike<Option<T>>
 ): value is Option<T> {
+    const operand = value as Partial<Option<T>> | null | undefined;
     return (
-        typeof (value as Partial<Option<T>> | null | undefined)?._isSome ===
-        'boolean'
+        typeof operand?._isSome === 'boolean' &&
+        typeof operand.unwrap === 'function'
     );
 }
 
 export function isResultOperand<T, E>(
     value: Result<T, E> | PromiseLike<Result<T, E>>
 ): value is Result<T, E> {
+    const operand = value as Partial<Result<T, E>> | null | undefined;
     return (
-        typeof (value as Partial<Result<T, E>> | null | undefined)?._isOk ===
-        'boolean'
+        typeof operand?._isOk === 'boolean' &&
+        typeof operand.unwrap === 'function'
     );
 }
 

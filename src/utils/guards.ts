@@ -16,11 +16,16 @@ export function assertObject(value: unknown): void {
 }
 
 // String conversion throws for some payloads, such as null-prototype objects.
-// Formatting must not replace a panic with an unrelated error.
-export function describePayload(value: unknown): string {
+// Formatting must not fail or replace a panic with an unrelated error.
+export function formatPayload(value: unknown): string {
     try {
         return String(value);
     } catch {
         return `[${typeof value}]`;
     }
+}
+
+// Quote strings in panic messages, as Rust's Debug formatting does.
+export function describePayload(value: unknown): string {
+    return typeof value === 'string' ? `"${value}"` : formatPayload(value);
 }

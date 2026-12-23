@@ -125,14 +125,14 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     /**
      * Returns the contained `Ok` value.
      *
-     * @throws Rejects with `PanicError` with `msg` on `Err`. Its `cause` is the error value.
+     * @throws Rejects with `PanicError` with `msg` and the error value on `Err`.
      */
     expect(msg: string): Promise<T>;
 
     /**
      * Returns the contained `Ok` value.
      *
-     * @throws Rejects with `PanicError` on `Err`. Its `cause` is the error value.
+     * @throws Rejects with `PanicError` with the error value on `Err`.
      */
     unwrap(): Promise<T>;
 

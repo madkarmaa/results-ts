@@ -4,9 +4,10 @@ import {
     assertFunction,
     assertObject,
     assertString,
-    describePayload
+    describePayload,
+    formatPayload
 } from './utils/guards';
-import type { ErrResult, OkResult } from './types';
+import type { ErrResult, Matched, OkResult } from './types';
 
 // Methods that need only a `Result`'s public variant and payload.
 export abstract class ResultCore<T, E> {
@@ -20,8 +21,8 @@ export abstract class ResultCore<T, E> {
 
     toString(): string {
         return this._isOk
-            ? `Ok(${String(this.unwrap())})`
-            : `Err(${String(this.unwrapErr())})`;
+            ? `Ok(${formatPayload(this.unwrap())})`
+            : `Err(${formatPayload(this.unwrapErr())})`;
     }
 
     isOk(): this is OkResult<T, never> {
@@ -29,8 +30,8 @@ export abstract class ResultCore<T, E> {
     }
 
     isOkAnd<U extends T>(f: (val: T) => val is U): this is OkResult<U, E>;
-    isOkAnd(f: (val: T) => boolean): boolean;
-    isOkAnd(f: (val: T) => boolean): boolean {
+    isOkAnd(f: (val: T) => boolean): this is OkResult<T, E> & Matched;
+    isOkAnd(f: (val: T) => boolean): this is OkResult<T, E> & Matched {
         assertFunction(f);
         return this._isOk && f(this.unwrap());
     }
@@ -40,8 +41,8 @@ export abstract class ResultCore<T, E> {
     }
 
     isErrAnd<F extends E>(f: (err: E) => err is F): this is ErrResult<T, F>;
-    isErrAnd(f: (err: E) => boolean): boolean;
-    isErrAnd(f: (err: E) => boolean): boolean {
+    isErrAnd(f: (err: E) => boolean): this is ErrResult<T, E> & Matched;
+    isErrAnd(f: (err: E) => boolean): this is ErrResult<T, E> & Matched {
         assertFunction(f);
         return !this._isOk && f(this.unwrapErr());
     }
@@ -72,7 +73,12 @@ export abstract class ResultCore<T, E> {
 
     expect(msg: string): T {
         assertString(msg);
-        if (!this._isOk) throw new PanicError(msg, { cause: this.unwrapErr() });
+        if (!this._isOk) {
+            const error = this.unwrapErr();
+            throw new PanicError(`${msg}: ${describePayload(error)}`, {
+                cause: error
+            });
+        }
         return this.unwrap();
     }
 
@@ -80,7 +86,7 @@ export abstract class ResultCore<T, E> {
         assertString(msg);
         if (this._isOk) {
             const value = this.unwrap();
-            throw new PanicError(`${msg}: "${describePayload(value)}"`, {
+            throw new PanicError(`${msg}: ${describePayload(value)}`, {
                 cause: value
             });
         }

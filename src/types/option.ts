@@ -1,3 +1,4 @@
+import type { Matched } from './matched';
 import type { AsyncOption } from './async-option';
 import type { AsyncResult } from './async-result';
 import type { Result } from './result';
@@ -38,7 +39,7 @@ export interface OptionMethods<T> {
      * Returns `true` if the option is a `Some` and its value matches the predicate.
      */
     isSomeAnd<U extends T>(f: (val: T) => val is U): this is SomeOption<U>;
-    isSomeAnd(f: (val: T) => boolean): boolean;
+    isSomeAnd(f: (val: T) => boolean): this is SomeOption<T> & Matched;
 
     /**
      * Returns `true` if the option is a `None` value.

@@ -27,14 +27,15 @@ function combineAsync<T, U, R>(
     );
 }
 
-class OptionImpl<T> extends OptionCore<T> implements OptionMethods<T> {
+interface OptionImpl<T> extends OptionCore<T> {}
+
+class OptionImpl<T> implements OptionMethods<T> {
     #state: T | NoneValue;
     // Every mutation clears this, so a pending insertion always implies None.
     #pendingInsertion: Promise<T> | undefined;
 
-    static override name = 'Option';
+    static name = 'Option';
     constructor(state: T | NoneValue) {
-        super();
         this.#state = state;
     }
 
@@ -77,10 +78,12 @@ class OptionImpl<T> extends OptionCore<T> implements OptionMethods<T> {
 
     map<U>(f: (val: T) => U): Option<U> {
         assertFunction(f);
-        if (this._isSome) return Some(f(this.unwrap()));
+        // Read the state once. This is the hottest method in long chains.
+        const state = this.#state;
+        if (isSomeValue(state)) return Some(f(state));
 
-        // Reuse None. It contains no value of the old type.
-        return this as unknown as OptionImpl<U>;
+        // Options are mutable, so the result must not share this None.
+        return None();
     }
 
     mapAsync<U>(f: (val: T) => PromiseLike<U>): AsyncOption<U> {
@@ -122,16 +125,16 @@ class OptionImpl<T> extends OptionCore<T> implements OptionMethods<T> {
 
         if (this._isSome) return optb;
 
-        // Reuse None. It contains no value of the old type.
-        return this as unknown as OptionImpl<U>;
+        // Options are mutable, so the result must not share this None.
+        return None();
     }
 
     andThen<U>(f: (val: T) => Option<U>): Option<U> {
         assertFunction(f);
         if (this._isSome) return f(this.unwrap());
 
-        // Reuse None. It contains no value of the old type.
-        return this as unknown as OptionImpl<U>;
+        // Options are mutable, so the result must not share this None.
+        return None();
     }
 
     andThenAsync<U>(f: (val: T) => PromiseLike<Option<U>>): AsyncOption<U> {
@@ -154,7 +157,7 @@ class OptionImpl<T> extends OptionCore<T> implements OptionMethods<T> {
         const value = this.unwrap();
         return new AsyncOptionImpl(
             ASYNC_START.then(() => predicate(value)).then((pass) =>
-                pass ? this : None()
+                pass ? Some(value) : None()
             )
         );
     }
@@ -185,7 +188,7 @@ class OptionImpl<T> extends OptionCore<T> implements OptionMethods<T> {
         assertFunction(f);
 
         return new AsyncOptionImpl(
-            this._isSome ? Promise.resolve(this) : ASYNC_START.then(f)
+            this._isSome ? Promise.resolve(this) : ASYNC_START.then(() => f())
         );
     }
 
@@ -260,6 +263,10 @@ class OptionImpl<T> extends OptionCore<T> implements OptionMethods<T> {
             : None();
     }
 }
+
+// Share the core methods without `extends`. V8 constructs derived classes
+// measurably slower, and these constructors run on every chained call.
+Object.setPrototypeOf(OptionImpl.prototype, OptionCore.prototype);
 
 /**
  * Some value of type `T`.

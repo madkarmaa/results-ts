@@ -58,7 +58,7 @@ const value = await Ok(21)
 await Err('boom')
     .mapAsync(async (n) => n)
     .unwrap();
-// PanicError: called `Result.unwrap()` on an `Err` value
+// PanicError: called `Result.unwrap()` on an `Err` value: "boom"
 ```
 
 The same applies to [`AsyncOption`](../api/interfaces/AsyncOption.md)'s panic methods.

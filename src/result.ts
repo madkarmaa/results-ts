@@ -23,15 +23,16 @@ function combineAsync<T, E, U, F, R, G>(
     );
 }
 
-class ResultImpl<T, E> extends ResultCore<T, E> implements ResultMethods<T, E> {
+interface ResultImpl<T, E> extends ResultCore<T, E> {}
+
+class ResultImpl<T, E> implements ResultMethods<T, E> {
     // `#ok` decides whether the payload is a `T` or an `E`. Storing them inline
     // avoids allocating a tagged object per Result.
     readonly #ok: boolean;
     readonly #state: T | E;
 
-    static override name = 'Result';
+    static name = 'Result';
     constructor(ok: boolean, state: T | E) {
-        super();
         this.#ok = ok;
         this.#state = state;
     }
@@ -43,16 +44,19 @@ class ResultImpl<T, E> extends ResultCore<T, E> implements ResultMethods<T, E> {
     unwrap(): T {
         const state = this.#state;
         if (this.#ok) return state as T;
-        throw new PanicError(`called \`Result.unwrap()\` on an \`Err\` value`, {
-            cause: state
-        });
+        throw new PanicError(
+            `called \`Result.unwrap()\` on an \`Err\` value: ${describePayload(state)}`,
+            {
+                cause: state
+            }
+        );
     }
 
     unwrapErr(): E {
         const state = this.#state;
         if (!this.#ok) return state as E;
         throw new PanicError(
-            `called \`Result.unwrapErr()\` on an \`Ok\` value: "${describePayload(state)}"`,
+            `called \`Result.unwrapErr()\` on an \`Ok\` value: ${describePayload(state)}`,
             { cause: state }
         );
     }
@@ -225,6 +229,10 @@ class ResultImpl<T, E> extends ResultCore<T, E> implements ResultMethods<T, E> {
         return inner.isSome() ? Some(Ok(inner.unwrap())) : None();
     }
 }
+
+// Share the core methods without `extends`. V8 constructs derived classes
+// measurably slower, and these constructors run on every chained call.
+Object.setPrototypeOf(ResultImpl.prototype, ResultCore.prototype);
 
 /**
  * Contains the success value.

@@ -9,8 +9,14 @@ import {
     isOptionOperand,
     isResultOperand
 } from './utils';
-import { assertFunction, assertObject, assertString } from './utils/guards';
+import {
+    assertFunction,
+    assertObject,
+    assertString,
+    formatPayload
+} from './utils/guards';
 import type {
+    Matched,
     AsyncResult,
     NoneOption,
     Option,
@@ -31,7 +37,7 @@ export abstract class OptionCore<T> {
     }
 
     toString(): string {
-        return this._isSome ? `Some(${String(this.unwrap())})` : `None`;
+        return this._isSome ? `Some(${formatPayload(this.unwrap())})` : `None`;
     }
 
     isSome(): this is SomeOption<T> {
@@ -39,8 +45,8 @@ export abstract class OptionCore<T> {
     }
 
     isSomeAnd<U extends T>(f: (val: T) => val is U): this is SomeOption<U>;
-    isSomeAnd(f: (val: T) => boolean): boolean;
-    isSomeAnd(f: (val: T) => boolean): boolean {
+    isSomeAnd(f: (val: T) => boolean): this is SomeOption<T> & Matched;
+    isSomeAnd(f: (val: T) => boolean): this is SomeOption<T> & Matched {
         assertFunction(f);
         return this._isSome && f(this.unwrap());
     }
@@ -113,7 +119,7 @@ export abstract class OptionCore<T> {
         return new AsyncResultImpl(
             this._isSome
                 ? Promise.resolve(Ok(this.unwrap()))
-                : ASYNC_START.then(errF).then(Err)
+                : ASYNC_START.then(() => errF()).then(Err)
         );
     }
 
