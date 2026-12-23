@@ -124,6 +124,26 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown>;
 
     /**
+     * Same as `iter`. Lets `for await...of` read the `Ok` value.
+     */
+    [Symbol.asyncIterator](): AsyncIterableIterator<
+        Awaited<T>,
+        undefined,
+        unknown
+    >;
+
+    /**
+     * Resolves to `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
+     *
+     * Values and errors are compared with `===`, or with `okEq` and `errEq` if you pass them.
+     */
+    equals<T2, E2>(
+        other: Result<T2, E2> | PromiseLike<Result<T2, E2>>,
+        okEq?: (a: T, b: T2) => boolean,
+        errEq?: (a: E, b: E2) => boolean
+    ): Promise<boolean>;
+
+    /**
      * Returns the contained `Ok` value.
      *
      * @throws Rejects with `PanicError` with `msg` and the error value on `Err`.

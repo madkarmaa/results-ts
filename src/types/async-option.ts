@@ -134,6 +134,25 @@ export interface AsyncOption<T> extends PromiseLike<Option<T>> {
     iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown>;
 
     /**
+     * Same as `iter`. Lets `for await...of` read the contained value.
+     */
+    [Symbol.asyncIterator](): AsyncIterableIterator<
+        Awaited<T>,
+        undefined,
+        unknown
+    >;
+
+    /**
+     * Resolves to `true` if both options are `None`, or both are `Some` with equal values.
+     *
+     * Values are compared with `===`, or with `eq` if you pass it.
+     */
+    equals<U>(
+        other: Option<U> | PromiseLike<Option<U>>,
+        eq?: (a: T, b: U) => boolean
+    ): Promise<boolean>;
+
+    /**
      * Returns `None` if the option is `None`, otherwise returns `optb`.
      */
     and<Self extends OptionOperand, Other extends OptionOperand>(

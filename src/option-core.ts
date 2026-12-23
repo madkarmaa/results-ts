@@ -1,4 +1,9 @@
-import { FlattenError, PanicError, TransposeError } from './errors';
+import {
+    FlattenError,
+    InvalidArgumentError,
+    PanicError,
+    TransposeError
+} from './errors';
 import { AsyncResultImpl } from './async-result';
 import { None, Some } from './option';
 import { Err, Ok } from './result';
@@ -13,8 +18,10 @@ import {
     assertFunction,
     assertObject,
     assertString,
-    formatPayload
+    formatPayload,
+    strictEquals
 } from './utils/guards';
+import { INSPECT, type Inspect, inspectVariant } from './utils/inspect';
 import type {
     Matched,
     AsyncResult,
@@ -38,6 +45,28 @@ export abstract class OptionCore<T> {
 
     toString(): string {
         return this._isSome ? `Some(${formatPayload(this.unwrap())})` : `None`;
+    }
+
+    [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
+        return this._isSome
+            ? inspectVariant('Some', this.unwrap(), depth, options, inspect)
+            : 'None';
+    }
+
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.iter();
+    }
+
+    equals<U>(
+        other: Option<U>,
+        eq: (a: T, b: U) => boolean = strictEquals
+    ): boolean {
+        assertFunction(eq, "Argument 'eq'");
+        if (!isOptionOperand(other))
+            throw new InvalidArgumentError('Argument must be an Option');
+
+        if (this._isSome !== other._isSome) return false;
+        return !this._isSome || eq(this.unwrap(), other.unwrap());
     }
 
     isSome(): this is SomeOption<T> {

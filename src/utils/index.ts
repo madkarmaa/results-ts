@@ -97,7 +97,7 @@ export function resolveResultOperand<T, E>(
 // Resolve both sides concurrently, then combine them.
 export function combineConcurrently<L, R, C>(
     left: PromiseLike<L>,
-    right: PromiseLike<R>,
+    right: R | PromiseLike<R>,
     combine: (left: L, right: R) => C
 ): Promise<C> {
     return Promise.all([left, right]).then(([left, right]) =>

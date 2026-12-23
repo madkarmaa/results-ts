@@ -1,3 +1,4 @@
+import { AsyncContainer } from './async-container';
 import { AsyncResultImpl } from './async-result';
 import {
     backing,
@@ -9,26 +10,10 @@ import type { AsyncOption, AsyncResult, Option, Result } from './types';
 
 export type { AsyncOption } from './types';
 
-export class AsyncOptionImpl<T> implements AsyncOption<T> {
-    constructor(readonly promise: PromiseLike<Option<T>>) {}
-
-    toString(): Promise<string> {
-        return this.then((opt) => opt.toString());
-    }
-
-    then<TResult1 = Option<T>, TResult2 = never>(
-        onfulfilled?:
-            | ((value: Option<T>) => TResult1 | PromiseLike<TResult1>)
-            | undefined
-            | null,
-        onrejected?:
-            | ((reason: any) => TResult2 | PromiseLike<TResult2>)
-            | undefined
-            | null
-    ): Promise<TResult1 | TResult2> {
-        return Promise.resolve(this.promise).then(onfulfilled, onrejected);
-    }
-
+export class AsyncOptionImpl<T>
+    extends AsyncContainer<Option<T>, T>
+    implements AsyncOption<T>
+{
     isSome(): Promise<boolean> {
         return this.then((opt) => opt.isSome());
     }
@@ -117,6 +102,15 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
     async *iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown> {
         const opt = await this.promise;
         if (opt.isSome()) yield opt.unwrap();
+    }
+
+    equals<U>(
+        other: Option<U> | PromiseLike<Option<U>>,
+        eq?: (a: T, b: U) => boolean
+    ): Promise<boolean> {
+        return combineConcurrently(this.promise, other, (left, right) =>
+            left.equals(right, eq)
+        );
     }
 
     and<U>(optb: Option<U> | PromiseLike<Option<U>>): AsyncOption<U> {

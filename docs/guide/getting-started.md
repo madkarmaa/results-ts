@@ -102,6 +102,54 @@ const displayName = parseNickname('  Ada  ')
 
 Call [`None()`](../api/functions/None.md) to create an absent value. Use [`None<number>()`](../api/functions/None.md) to specify its type. Convert an [`Option`](../api/type-aliases/Option.md) to a [`Result`](../api/type-aliases/Result.md) with [`Option.okOr(err)`](../api/interfaces/OptionMethods.md#okor) or [`Option.okOrElse(() => err)`](../api/interfaces/OptionMethods.md#okorelse).
 
+## Collecting, iterating, and comparing
+
+[`collectResults`](../api/functions/collectResults.md) and [`collectOptions`](../api/functions/collectOptions.md) turn many containers into one. They stop at the first [`Err`](../api/functions/Err.md) or [`None`](../api/functions/None.md):
+
+```typescript
+import { Err, Ok, collectResults } from 'results-ts';
+
+const parsePort = (text: string) => {
+    const port = Number(text);
+    return Number.isInteger(port) ? Ok(port) : Err(`Invalid port: ${text}`);
+};
+
+const ports = collectResults(['80', '443'].map(parsePort)); // Ok([80, 443])
+const failed = collectResults(['80', 'http'].map(parsePort)); // Err('Invalid port: http')
+```
+
+`for...of` and spread read the contained value, or nothing for [`Err`](../api/functions/Err.md) and [`None`](../api/functions/None.md). Use `for await...of` with async wrappers. `console.log` prints the variant and its value in Node.js and Bun.
+
+[`Result.equals()`](../api/interfaces/ResultMethods.md#equals) and [`Option.equals()`](../api/interfaces/OptionMethods.md#equals) compare two containers. They use `===` unless you pass a comparison function:
+
+```typescript
+import { Ok, Some } from 'results-ts';
+
+const same = Ok(1).equals(Ok(1)); // true
+const sameId = Some({ id: 1 }).equals(Some({ id: 1 }), (a, b) => a.id === b.id); // true
+```
+
+### Comparing results in tests
+
+Payloads are private, so `toEqual` in Vitest cannot see that two [`Err`](../api/functions/Err.md) values differ. Register this tester in a [setup file](https://vitest.dev/config/setupfiles) to compare the errors:
+
+```typescript
+import { expect } from 'vitest';
+import type { Result } from 'results-ts';
+
+const isResult = (value: unknown): value is Result<unknown, unknown> =>
+    typeof value === 'object' && value !== null && '_isOk' in value;
+
+expect.addEqualityTesters([
+    function (a: unknown, b: unknown, testers) {
+        if (!isResult(a) || !isResult(b)) return undefined;
+        const deepEqual = (x: unknown, y: unknown) =>
+            this.equals(x, y, testers);
+        return a.equals(b, deepEqual, deepEqual);
+    }
+]);
+```
+
 ## Next steps
 
 - [Error handling](./error-handling.md) explains panics, invalid arguments, and [`catchUnwind`](../api/functions/catchUnwind.md).

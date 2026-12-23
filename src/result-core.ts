@@ -1,13 +1,20 @@
-import { PanicError } from './errors';
-import { ASYNC_START, EMPTY_ITERATOR, OneItemIterator } from './utils';
+import { InvalidArgumentError, PanicError } from './errors';
+import {
+    ASYNC_START,
+    EMPTY_ITERATOR,
+    OneItemIterator,
+    isResultOperand
+} from './utils';
 import {
     assertFunction,
     assertObject,
     assertString,
     describePayload,
-    formatPayload
+    formatPayload,
+    strictEquals
 } from './utils/guards';
-import type { ErrResult, Matched, OkResult } from './types';
+import { INSPECT, type Inspect, inspectVariant } from './utils/inspect';
+import type { ErrResult, Matched, OkResult, Result } from './types';
 
 // Methods that need only a `Result`'s public variant and payload.
 export abstract class ResultCore<T, E> {
@@ -23,6 +30,32 @@ export abstract class ResultCore<T, E> {
         return this._isOk
             ? `Ok(${formatPayload(this.unwrap())})`
             : `Err(${formatPayload(this.unwrapErr())})`;
+    }
+
+    [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
+        return this._isOk
+            ? inspectVariant('Ok', this.unwrap(), depth, options, inspect)
+            : inspectVariant('Err', this.unwrapErr(), depth, options, inspect);
+    }
+
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.iter();
+    }
+
+    equals<T2, E2>(
+        other: Result<T2, E2>,
+        okEq: (a: T, b: T2) => boolean = strictEquals,
+        errEq: (a: E, b: E2) => boolean = strictEquals
+    ): boolean {
+        assertFunction(okEq, "Argument 'okEq'");
+        assertFunction(errEq, "Argument 'errEq'");
+        if (!isResultOperand(other))
+            throw new InvalidArgumentError('Argument must be a Result');
+
+        if (this._isOk !== other._isOk) return false;
+        return this._isOk
+            ? okEq(this.unwrap(), other.unwrap())
+            : errEq(this.unwrapErr(), other.unwrapErr());
     }
 
     isOk(): this is OkResult<T, never> {

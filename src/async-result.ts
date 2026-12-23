@@ -1,3 +1,4 @@
+import { AsyncContainer } from './async-container';
 import { AsyncOptionImpl } from './async-option';
 import {
     backing,
@@ -10,26 +11,10 @@ import type { AsyncOption, AsyncResult, Option, Result } from './types';
 export { catchUnwindAsync } from './catch-unwind-async';
 export type { AsyncResult } from './types';
 
-export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
-    constructor(readonly promise: PromiseLike<Result<T, E>>) {}
-
-    toString(): Promise<string> {
-        return this.then((res) => res.toString());
-    }
-
-    then<TResult1 = Result<T, E>, TResult2 = never>(
-        onfulfilled?:
-            | ((value: Result<T, E>) => TResult1 | PromiseLike<TResult1>)
-            | undefined
-            | null,
-        onrejected?:
-            | ((reason: any) => TResult2 | PromiseLike<TResult2>)
-            | undefined
-            | null
-    ): Promise<TResult1 | TResult2> {
-        return Promise.resolve(this.promise).then(onfulfilled, onrejected);
-    }
-
+export class AsyncResultImpl<T, E>
+    extends AsyncContainer<Result<T, E>, T>
+    implements AsyncResult<T, E>
+{
     isOk(): Promise<boolean> {
         return this.then((res) => res.isOk());
     }
@@ -112,6 +97,16 @@ export class AsyncResultImpl<T, E> implements AsyncResult<T, E> {
     async *iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown> {
         const res = await this.promise;
         if (res.isOk()) yield res.unwrap();
+    }
+
+    equals<T2, E2>(
+        other: Result<T2, E2> | PromiseLike<Result<T2, E2>>,
+        okEq?: (a: T, b: T2) => boolean,
+        errEq?: (a: E, b: E2) => boolean
+    ): Promise<boolean> {
+        return combineConcurrently(this.promise, other, (left, right) =>
+            left.equals(right, okEq, errEq)
+        );
     }
 
     expect(msg: string): Promise<T> {

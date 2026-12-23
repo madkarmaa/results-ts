@@ -7,5 +7,6 @@
     "out": "docs/api",
 
     "excludeExternals": true,
+    "excludeInternal": true,
     "placeInternalsInOwningModule": true
 }

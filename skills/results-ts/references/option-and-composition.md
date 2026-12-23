@@ -64,6 +64,12 @@ const fallback = cached.unwrapOr(0); // Returns 0.
 
 AsyncOption has none of the mutation methods listed above. Await it to get an Option if you need to mutate it. Concurrent calls to a synchronous Option's `getOrInsertWithAsync` share the pending factory call. Test the intended order before mixing this operation with other mutations.
 
+## Collect, iterate, and compare
+
+- `collectResults(results)` returns `Ok` with every value or the first `Err`. `collectOptions(options)` returns `Some` with every value or `None`. Both stop reading at the first failure. For async results, use `collectResults(await Promise.all(results))`.
+- `for...of` and spread read the value of Ok or Some. Err and None yield nothing, so an error is skipped silently. Handle errors that matter with `match`.
+- `a.equals(b)` compares payloads with `===`. Pass a comparison function for objects and nested containers. Do not compare containers with `===`, which compares identity.
+
 ## Nesting and tuples
 
 Use `andThen` to avoid nesting. Use `flatten()` to remove one layer from `Result<Result<T, F>, E>` or `Option<Option<T>>`. Result flattening preserves `E | F`. `transpose()` swaps Result and Option nesting:

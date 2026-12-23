@@ -140,6 +140,19 @@ export interface OptionMethods<T> {
     iter(): IterableIterator<T>;
 
     /**
+     * Same as `iter`. Lets `for...of` and spread read the contained value.
+     */
+    [Symbol.iterator](): IterableIterator<T>;
+
+    /**
+     * Returns `true` if both options are `None`, or both are `Some` with equal values.
+     *
+     * Values are compared with `===`. Pass `eq` to compare them another way,
+     * for example when they are objects or nested options.
+     */
+    equals<U>(other: Option<U>, eq?: (a: T, b: U) => boolean): boolean;
+
+    /**
      * Returns `None` if the option is `None`, otherwise returns `optb`.
      */
     and<U>(optb: Option<U>): Option<U>;

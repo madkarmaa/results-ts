@@ -142,6 +142,23 @@ export interface ResultMethods<T, E> {
     iter(): IterableIterator<T>;
 
     /**
+     * Same as `iter`. Lets `for...of` and spread read the `Ok` value.
+     */
+    [Symbol.iterator](): IterableIterator<T>;
+
+    /**
+     * Returns `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
+     *
+     * Values and errors are compared with `===`. Pass `okEq` or `errEq` to compare
+     * them another way, for example when they are objects or nested results.
+     */
+    equals<T2, E2>(
+        other: Result<T2, E2>,
+        okEq?: (a: T, b: T2) => boolean,
+        errEq?: (a: E, b: E2) => boolean
+    ): boolean;
+
+    /**
      * Returns the contained `Ok` value.
      *
      * @throws `PanicError` with `msg` and the error value on `Err`.
