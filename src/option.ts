@@ -147,7 +147,10 @@ class OptionImpl<T> implements OptionMethods<T> {
 
     filter(predicate: (val: T) => boolean): Option<T> {
         assertFunction(predicate);
-        return !this._isSome || predicate(this.unwrap()) ? this : None();
+        if (!this._isSome) return None();
+
+        const value = this.unwrap();
+        return predicate(value) ? Some(value) : None();
     }
 
     filterAsync(predicate: (val: T) => PromiseLike<boolean>): AsyncOption<T> {
