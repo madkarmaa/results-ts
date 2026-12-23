@@ -5,16 +5,13 @@ import { assertFunction } from './utils/guards';
 import type { AsyncResult } from './types';
 
 /**
- * Wraps `fn` so a resolved value becomes `Ok(value)` and a throw or rejection becomes `Err(cause)`.
- * Use this to adapt functions that throw or reject. Functions with expected failures should return `AsyncResult`.
+ * Wraps `fn` so a resolved value becomes `Ok(value)` and a throw or rejection
+ * becomes `Err(cause)`. Functions with expected failures should return
+ * `AsyncResult` instead.
  *
- * Without `onThrow`, the error type is `unknown`. With `onThrow`, its return value
- * becomes the error. The handler receives the cause and the original arguments.
- * Exceptions from `onThrow` reject the returned wrapper.
- *
- * @param fn - The throwing/async function to wrap.
- * @param onThrow - Optional handler invoked when `fn` throws or rejects; its return value becomes the `Err` payload.
- * @returns A function that captures throws and rejections from `fn` in an `AsyncResult`.
+ * `onThrow` receives the cause and the original arguments. Its return value
+ * becomes the error, and its exceptions reject the wrapper. Without it, the error
+ * type is `unknown`.
  */
 export function catchUnwindAsync<T, Args extends unknown[]>(
     fn: (...args: Args) => PromiseLike<T> | T,

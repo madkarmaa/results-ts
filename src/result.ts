@@ -26,8 +26,8 @@ function combineAsync<T, E, U, F, R, G>(
 interface ResultImpl<T, E> extends ResultCore<T, E> {}
 
 class ResultImpl<T, E> implements ResultMethods<T, E> {
-    // `#ok` decides whether the payload is a `T` or an `E`. Storing them inline
-    // avoids allocating a tagged object per Result.
+    // `#ok` tells whether `#state` is a `T` or an `E`. Two fields use less memory
+    // than a tagged object.
     readonly #ok: boolean;
     readonly #state: T | E;
 
@@ -155,7 +155,6 @@ class ResultImpl<T, E> implements ResultMethods<T, E> {
         assertFunction(f);
         if (this.#ok) return f(this.unwrap());
 
-        // Reuse Err. It contains no success value of the old type.
         return this as unknown as ResultImpl<U, E | F>;
     }
 
@@ -190,7 +189,6 @@ class ResultImpl<T, E> implements ResultMethods<T, E> {
         assertFunction(f);
         if (!this.#ok) return f(this.unwrapErr());
 
-        // Reuse Ok. It contains no error value of the old type.
         return this as unknown as ResultImpl<T | T2, F>;
     }
 
@@ -235,36 +233,26 @@ class ResultImpl<T, E> implements ResultMethods<T, E> {
 Object.setPrototypeOf(ResultImpl.prototype, ResultCore.prototype);
 
 /**
- * Contains the success value.
- *
- * @param value - The value to wrap in a successful result.
- * @returns A `Result` representing a successful outcome.
+ * Creates a successful `Result`.
  */
 export function Ok<T>(value: T): Result<T, never> {
     return new ResultImpl<T, never>(true, value);
 }
 
 /**
- * Contains the error value.
- *
- * @param error - The error to wrap in a failed result.
- * @returns A `Result` representing a failed outcome.
+ * Creates a failed `Result`.
  */
 export function Err<E>(error: E): Result<never, E> {
     return new ResultImpl<never, E>(false, error);
 }
 
 /**
- * Wraps `fn` so a return value becomes `Ok(value)` and a thrown value becomes `Err(thrown)`.
- * Use this to adapt functions that throw. Functions with expected failures should return `Result`.
+ * Wraps `fn` so a return value becomes `Ok(value)` and a thrown value becomes
+ * `Err(thrown)`. Functions with expected failures should return `Result` instead.
  *
- * Without `onThrow`, the error type is `unknown`. With `onThrow`, its return value
- * becomes the error. The handler receives the thrown value and the original arguments.
- * Exceptions from `onThrow` propagate to the caller.
- *
- * @param fn - The throwing function to wrap.
- * @param onThrow - Optional handler invoked when `fn` throws; its return value becomes the `Err` payload.
- * @returns A function that captures exceptions from `fn` in a `Result`.
+ * `onThrow` receives the thrown value and the original arguments. Its return value
+ * becomes the error, and its exceptions propagate. Without it, the error type is
+ * `unknown`.
  */
 export function catchUnwind<T, Args extends unknown[]>(
     fn: (...args: Args) => T,

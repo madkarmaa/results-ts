@@ -16,30 +16,23 @@ import { isOptionOperand, isResultOperand } from './utils';
 // like Rust's `Option::from_iter`. One module must declare both for each name.
 
 /**
- * `Option<T>` is either `Some(value)` with a value of type `T`, or `None`.
- * Use `match` to handle both variants.
+ * Either `Some(value)` or `None`. Use `match` to handle both variants.
  *
  * Invalid callbacks and operands throw errors. Callback exceptions propagate.
  *
  * `and`, `or`, `xor`, and `zip` return an `AsyncOption` for promise-like operands.
- * They capture the receiver's state at invocation and resolve the operand even
- * when its value is unused. Operand rejections propagate.
- *
- * @template T The contained value type.
+ * They use the receiver's state at the time of the call. They resolve the operand
+ * even when they do not use its value, and its rejection propagates.
  */
 export type Option<T> = SomeOption<T> | NoneOption<T>;
 
 /**
- * `Result<T, E>` is either `Ok(value)` with a value of type `T`, or
- * `Err(error)` with an error of type `E`. Return it for recoverable failures.
+ * Either `Ok(value)` or `Err(error)`. Return it for recoverable failures.
  *
  * Invalid callbacks and operands throw errors. Callback exceptions propagate.
  *
  * `and` and `or` return an `AsyncResult` for promise-like operands. They resolve
- * the operand even when its value is unused. Operand rejections propagate.
- *
- * @template T - The success value type.
- * @template E - The error value type.
+ * the operand even when they do not use its value, and its rejection propagates.
  */
 export type Result<T, E> = OkResult<T, E> | ErrResult<T, E>;
 
@@ -77,18 +70,18 @@ function resultFromIter(
 
 export const Option = {
     /**
-     * Takes each option in `iter`. If one is `None`, no further options are taken and `None` is returned.
-     * Otherwise returns `Some` with an array of all the values, in order.
+     * Returns `Some` with an array of all the values, in order. Stops at the first
+     * `None` and returns `None`.
      */
     fromIter: optionFromIter
 } as const;
 
 export const Result = {
     /**
-     * Takes each result in `iter`. If one is `Err`, no further results are taken and that `Err` is returned.
-     * Otherwise returns `Ok` with an array of all the values, in order.
+     * Returns `Ok` with an array of all the values, in order. Stops at the first
+     * `Err` and returns it.
      *
-     * To collect async results, await them first: `Result.fromIter(await Promise.all(results))`.
+     * For async results, use `Result.fromIter(await Promise.all(results))`.
      */
     fromIter: resultFromIter
 } as const;

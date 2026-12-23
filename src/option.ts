@@ -7,8 +7,7 @@ import type { AsyncOption, Option, OptionMethods } from './types';
 
 export type { NoneOption, Option, SomeOption } from './types';
 
-// Private identity keeps every user value, including undefined and symbols,
-// distinct from absence without allocating a separate state object.
+// A private symbol cannot equal any user value, including undefined.
 const noneValue = Symbol('None');
 type NoneValue = typeof noneValue;
 
@@ -16,7 +15,7 @@ function isSomeValue<T>(value: T | NoneValue): value is T {
     return value !== noneValue;
 }
 
-// The receiver is a snapshot, so later mutations cannot change the outcome.
+// `current` is a snapshot, so later mutations cannot change the outcome.
 function combineAsync<T, U, R>(
     current: Option<T>,
     other: PromiseLike<Option<U>>,
@@ -125,7 +124,6 @@ class OptionImpl<T> implements OptionMethods<T> {
 
         if (this._isSome) return optb;
 
-        // Options are mutable, so the result must not share this None.
         return None();
     }
 
@@ -133,7 +131,6 @@ class OptionImpl<T> implements OptionMethods<T> {
         assertFunction(f);
         if (this._isSome) return f(this.unwrap());
 
-        // Options are mutable, so the result must not share this None.
         return None();
     }
 
@@ -211,8 +208,6 @@ class OptionImpl<T> implements OptionMethods<T> {
         const thisIsSome = this._isSome;
         if (thisIsSome !== optb._isSome) return thisIsSome ? this : optb;
 
-        // Matching variants yield None: reuse `this` when both are None,
-        // or allocate a fresh None when both are Some.
         return thisIsSome ? None() : this;
     }
 
@@ -272,17 +267,14 @@ class OptionImpl<T> implements OptionMethods<T> {
 Object.setPrototypeOf(OptionImpl.prototype, OptionCore.prototype);
 
 /**
- * Some value of type `T`.
- * @param value The value to be wrapped in a `Some`.
- * @returns An `Option` representing the presence of a value.
+ * Creates an `Option` with a value.
  */
 export function Some<T>(value: T): Option<T> {
     return new OptionImpl<T>(value);
 }
 
 /**
- * No value.
- * @returns An `Option` representing the absence of a value.
+ * Creates an `Option` without a value.
  */
 export function None<T = never>(): Option<T> {
     return new OptionImpl<T>(noneValue);

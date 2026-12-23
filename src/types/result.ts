@@ -4,14 +4,14 @@ import type { Matched } from './matched';
 import type { AsyncResult } from './async-result';
 
 /**
- * Represents a successful `Result` containing a value of type `T`.
+ * A successful `Result`.
  */
 export type OkResult<T, E> = ResultMethods<T, E> & {
     readonly _isOk: true;
 };
 
 /**
- * Represents a failed `Result` containing an error of type `E`.
+ * A failed `Result`.
  */
 export type ErrResult<T, E> = ResultMethods<T, E> & {
     readonly _isOk: false;
@@ -26,7 +26,7 @@ export interface ResultMethods<T, E> {
     isOk(): this is OkResult<T, never>;
 
     /**
-     * Returns `true` if the result is `Ok` and its value matches the predicate.
+     * Returns `true` if the result is `Ok` and `f` returns `true` for its value.
      */
     isOkAnd<U extends T>(f: (val: T) => val is U): this is OkResult<U, E>;
     isOkAnd(f: (val: T) => boolean): this is OkResult<T, E> & Matched;
@@ -37,49 +37,45 @@ export interface ResultMethods<T, E> {
     isErr(): this is ErrResult<never, E>;
 
     /**
-     * Returns `true` if the result is `Err` and its value matches the predicate.
+     * Returns `true` if the result is `Err` and `f` returns `true` for its error.
      */
     isErrAnd<F extends E>(f: (err: E) => err is F): this is ErrResult<T, F>;
     isErrAnd(f: (err: E) => boolean): this is ErrResult<T, E> & Matched;
 
     /**
-     * Converts from `Result<T, E>` to `Option<T>`.
-     *
-     * Returns `Some` for `Ok` and `None` for `Err`.
+     * Converts `Ok(value)` to `Some(value)` and `Err` to `None`.
      */
     ok(): Option<T>;
 
     /**
-     * Converts from `Result<T, E>` to `Option<E>`.
-     *
-     * Returns `Some` for `Err` and `None` for `Ok`.
+     * Converts `Err(error)` to `Some(error)` and `Ok` to `None`.
      */
     err(): Option<E>;
 
     /**
-     * Maps a `Result<T, E>` to `Result<U, E>` by applying a function to a contained `Ok` value, leaving an `Err` value untouched.
+     * Applies `f` to the `Ok` value.
      */
     map<U>(f: (val: T) => U): Result<U, E>;
 
     /**
-     * Async version of `map`. Maps a `Result<T, E>` to `AsyncResult<U, E>` by applying an async function to a contained `Ok` value, leaving an `Err` value untouched.
+     * Async version of `map`.
      */
     mapAsync<U>(f: (val: T) => PromiseLike<U>): AsyncResult<U, E>;
 
     /**
-     * Returns the fallback on `Err`, or calls `f` with the `Ok` value.
+     * Calls `f` with the `Ok` value, or returns `fallback` on `Err`.
      *
-     * JavaScript evaluates the fallback before the call. Use `mapOrElse` to compute it only on `Err`.
+     * Use `mapOrElse` to compute the fallback only on `Err`.
      */
     mapOr<U>(fallback: U, f: (val: T) => U): U;
 
     /**
-     * Maps a `Result<T, E>` to `U` by applying fallback function `fallbackFn` to a contained `Err` value, or function `f` to a contained `Ok` value.
+     * Calls `f` with the `Ok` value, or `fallbackFn` with the error.
      */
     mapOrElse<U>(fallbackFn: (err: E) => U, f: (val: T) => U): U;
 
     /**
-     * Async version of `mapOrElse`. Maps a `Result<T, E>` to `Promise<U>` by applying async fallback function `fallbackFn` to a contained `Err` value, or async function `f` to a contained `Ok` value.
+     * Async version of `mapOrElse`.
      */
     mapOrElseAsync<U>(
         fallbackFn: (err: E) => PromiseLike<U>,
@@ -87,56 +83,50 @@ export interface ResultMethods<T, E> {
     ): Promise<U>;
 
     /**
-     * Maps a `Result<T, E>` to `Result<T, F>` by applying a function to a contained `Err` value, leaving an `Ok` value untouched.
+     * Applies `f` to the error.
      */
     mapErr<F>(f: (err: E) => F): Result<T, F>;
 
     /**
-     * Async version of `mapErr`. Maps a `Result<T, E>` to `AsyncResult<T, F>` by applying an async function to a contained `Err` value, leaving an `Ok` value untouched.
+     * Async version of `mapErr`.
      */
     mapErrAsync<F>(f: (err: E) => PromiseLike<F>): AsyncResult<T, F>;
 
     /**
-     * Calls a function with a reference to the contained value if `Ok`.
-     *
-     * Returns the original result.
+     * Calls `f` with the `Ok` value and returns the original result.
      */
     inspect(f: (val: T) => void): Result<T, E>;
 
     /**
-     * Async version of `inspect`. Calls an async function with a reference to the contained value if `Ok`, then returns the original result.
+     * Async version of `inspect`.
      */
     inspectAsync(f: (val: T) => PromiseLike<void>): AsyncResult<T, E>;
 
     /**
-     * Calls a function with a reference to the contained value if `Err`.
-     *
-     * Returns the original result.
+     * Calls `f` with the error and returns the original result.
      */
     inspectErr(f: (err: E) => void): Result<T, E>;
 
     /**
-     * Async version of `inspectErr`. Calls an async function with a reference to the contained value if `Err`, then returns the original result.
+     * Async version of `inspectErr`.
      */
     inspectErrAsync(f: (err: E) => PromiseLike<void>): AsyncResult<T, E>;
 
     /**
-     * Returns an iterator over the contained value, or an empty iterator if absent.
-     *
-     * The iterator yields one value if the result is `Ok`, otherwise none.
+     * Returns an iterator that yields the `Ok` value once, or nothing for `Err`.
      */
     iter(): IterableIterator<T>;
 
     /**
-     * Same as `iter`. Lets `for...of` and spread read the `Ok` value.
+     * Same as `iter`, for `for...of` and spread.
      */
     [Symbol.iterator](): IterableIterator<T>;
 
     /**
      * Returns `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
      *
-     * Nested options and results are compared with their own `eq`, and other
-     * payloads with `===`. Pass `okEq` or `errEq` to compare them another way.
+     * Nested options and results use their own `eq`. Other payloads use `===`.
+     * Pass `okEq` or `errEq` to compare them another way.
      */
     eq<T2, E2>(
         other: Result<T2, E2>,
@@ -145,37 +135,37 @@ export interface ResultMethods<T, E> {
     ): boolean;
 
     /**
-     * Returns the contained `Ok` value.
+     * Returns the `Ok` value.
      *
      * @throws `PanicError` with `msg` and the error value on `Err`.
      */
     expect(msg: string): T;
 
     /**
-     * Returns the contained `Ok` value.
+     * Returns the `Ok` value.
      *
      * @throws `PanicError` with the error value on `Err`.
      */
     unwrap(): T;
 
     /**
-     * Returns the contained `Err` value.
+     * Returns the error.
      *
      * @throws `PanicError` with `msg` and the success value on `Ok`.
      */
     expectErr(msg: string): E;
 
     /**
-     * Returns the contained `Err` value.
+     * Returns the error.
      *
      * @throws `PanicError` with the success value on `Ok`.
      */
     unwrapErr(): E;
 
     /**
-     * Returns `res` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+     * Returns `res` if the result is `Ok`, otherwise the original `Err`.
      *
-     * JavaScript evaluates the operand before the call. Use `andThen` to compute it only on `Ok`.
+     * Use `andThen` to compute `res` only on `Ok`.
      */
     and<U, E2>(res: Result<U, E2>): Result<U, E | E2>;
     and<U, E2>(res: PromiseLike<Result<U, E2>>): AsyncResult<U, E | E2>;
@@ -188,21 +178,21 @@ export interface ResultMethods<T, E> {
     ): Result<U, E | E2> | AsyncResult<U, E | E2>;
 
     /**
-     * Calls `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+     * Calls `f` with the `Ok` value, or returns the original `Err`.
      */
     andThen<U, F>(f: (val: T) => Result<U, F>): Result<U, E | F>;
 
     /**
-     * Async version of `andThen`. Calls an async `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+     * Async version of `andThen`.
      */
     andThenAsync<U, F>(
         f: (val: T) => PromiseLike<Result<U, F>>
     ): AsyncResult<U, E | F>;
 
     /**
-     * Returns `res` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+     * Returns the result if it is `Ok`, otherwise `res`.
      *
-     * JavaScript evaluates the operand before the call. Use `orElse` to compute it only on `Err`.
+     * Use `orElse` to compute `res` only on `Err`.
      */
     or<T2, F>(res: Result<T2, F>): Result<T | T2, F>;
     or<T2, F>(res: PromiseLike<Result<T2, F>>): AsyncResult<T | T2, F>;
@@ -215,45 +205,43 @@ export interface ResultMethods<T, E> {
     ): Result<T | T2, F> | AsyncResult<T | T2, F>;
 
     /**
-     * Calls `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+     * Returns the result if it is `Ok`, otherwise calls `f` with the error.
      */
     orElse<T2, F>(f: (err: E) => Result<T2, F>): Result<T | T2, F>;
 
     /**
-     * Async version of `orElse`. Calls an async `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+     * Async version of `orElse`.
      */
     orElseAsync<T2, F>(
         f: (err: E) => PromiseLike<Result<T2, F>>
     ): AsyncResult<T | T2, F>;
 
     /**
-     * Returns the contained `Ok` value or a provided default.
+     * Returns the `Ok` value, or `fallback` on `Err`.
      *
-     * JavaScript evaluates the fallback before the call. Use `unwrapOrElse` to compute it only on `Err`.
+     * Use `unwrapOrElse` to compute the fallback only on `Err`.
      */
     unwrapOr<T2>(fallback: T2): T | T2;
 
     /**
-     * Returns the contained `Ok` value, or calls `f` with the error.
+     * Returns the `Ok` value, or calls `f` with the error.
      */
     unwrapOrElse<T2>(f: (err: E) => T2): T | T2;
 
     /**
-     * Returns the `Ok` value, or awaits `f` with the error.
+     * Async version of `unwrapOrElse`.
      */
     unwrapOrElseAsync<T2>(f: (err: E) => PromiseLike<T2>): Promise<T | T2>;
 
     /**
-     * Unwraps one nested `Result`. The return type includes both error types.
+     * Removes one level of nesting. The error type includes both error types.
      *
      * @throws `FlattenError` if an `Ok` value is not a `Result`.
      */
     flatten<U, F>(this: Result<Result<U, F>, E>): Result<U, E | F>;
 
     /**
-     * Transposes a `Result` of an `Option` into an `Option` of a `Result`.
-     *
-     * Converts `Ok(None)` to `None`, `Ok(Some(value))` to `Some(Ok(value))`,
+     * Converts `Ok(Some(value))` to `Some(Ok(value))`, `Ok(None)` to `None`,
      * and `Err(error)` to `Some(Err(error))`.
      *
      * @throws `TransposeError` if an `Ok` value is not an `Option`.
@@ -261,7 +249,7 @@ export interface ResultMethods<T, E> {
     transpose<T, E>(this: Result<Option<T>, E>): Option<Result<T, E>>;
 
     /**
-     * Matches the `Result` with two functions, one for each variant.
+     * Calls the handler for the current variant.
      */
     match<U>(handlers: { Ok: (val: T) => U; Err: (err: E) => U }): U;
 }

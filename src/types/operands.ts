@@ -2,11 +2,10 @@ import type { AsyncOption } from './async-option';
 import type { AsyncResult } from './async-result';
 import type { Option, Result } from '../companions';
 
-// TypeScript can call an overload on a union of receivers only if it is the same
-// for each of them. These types read both sides from `this` and the operand, so
-// `Result<number, never> | Result<never, string>` can use `and` and `or`.
-// Overloads for plain operands come before it, because they also infer literals
-// from the expected type.
+// TypeScript can call a method on `Result<number, never> | Result<never, string>`
+// only if both have an identical overload. These types make one possible by reading
+// both sides from `this` and the operand. The other overloads come first because
+// they infer literals from the expected type.
 /** @internal */
 export type ResultOperand =
     Result<unknown, unknown> | PromiseLike<Result<unknown, unknown>>;

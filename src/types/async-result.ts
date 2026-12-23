@@ -3,79 +3,74 @@ import type { AsyncOption } from './async-option';
 import type { Option, Result } from '../companions';
 
 /**
- * An awaitable wrapper around `Result<T, E>` with chainable methods.
+ * An awaitable `Result<T, E>` with chainable methods.
  *
  * `and` and `or` accept sync or promise-like operands. Async operands resolve
  * concurrently with the receiver. Either rejection propagates.
  *
  * Methods that throw on `Result` reject on `AsyncResult`.
- * For example, `unwrap` rejects on `Err`, and `flatten` rejects a non-nested value.
  */
 export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     /**
-     * Resolves to the contained result's string representation.
-     * Call with `await result.toString()`; implicit string conversion does not await it.
+     * Returns the result's string form. Implicit conversion does not await it, so
+     * call `await result.toString()`.
      */
     toString(): Promise<string>;
 
     /**
-     * Returns a `Promise` that resolves to `true` if the result is `Ok`.
+     * Returns `true` if the result is `Ok`.
      */
     isOk(): Promise<boolean>;
 
     /**
-     * Returns a `Promise` that resolves to `true` if the result is `Ok` and its value matches the predicate.
+     * Returns `true` if the result is `Ok` and `f` returns `true` for its value.
      */
     isOkAnd(f: (val: T) => boolean): Promise<boolean>;
 
     /**
-     * Returns a `Promise` that resolves to `true` if the result is `Err`.
+     * Returns `true` if the result is `Err`.
      */
     isErr(): Promise<boolean>;
 
     /**
-     * Returns a `Promise` that resolves to `true` if the result is `Err` and the error inside matches a predicate.
+     * Returns `true` if the result is `Err` and `f` returns `true` for its error.
      */
     isErrAnd(f: (err: E) => boolean): Promise<boolean>;
 
     /**
-     * Converts from `AsyncResult<T, E>` to `AsyncOption<T>`.
-     *
-     * Returns `Some` for `Ok` and `None` for `Err`.
+     * Converts `Ok(value)` to `Some(value)` and `Err` to `None`.
      */
     ok(): AsyncOption<T>;
 
     /**
-     * Converts from `AsyncResult<T, E>` to `AsyncOption<E>`.
-     *
-     * Returns `Some` for `Err` and `None` for `Ok`.
+     * Converts `Err(error)` to `Some(error)` and `Ok` to `None`.
      */
     err(): AsyncOption<E>;
 
     /**
-     * Maps an `AsyncResult<T, E>` to `AsyncResult<U, E>` by applying a function to a contained `Ok` value, leaving an `Err` value untouched.
+     * Applies `f` to the `Ok` value.
      */
     map<U>(f: (val: T) => U): AsyncResult<U, E>;
 
     /**
-     * Async version of `map`. Maps an `AsyncResult<T, E>` to `AsyncResult<U, E>` by applying an async function to a contained `Ok` value, leaving an `Err` value untouched.
+     * Async version of `map`.
      */
     mapAsync<U>(f: (val: T) => PromiseLike<U>): AsyncResult<U, E>;
 
     /**
-     * Returns the fallback on `Err`, or calls `f` with the `Ok` value.
+     * Calls `f` with the `Ok` value, or returns `fallback` on `Err`.
      *
-     * JavaScript evaluates the fallback before the call. Use `mapOrElse` to compute it only on `Err`.
+     * Use `mapOrElse` to compute the fallback only on `Err`.
      */
     mapOr<U>(fallback: U, f: (val: T) => U): Promise<U>;
 
     /**
-     * Maps an `AsyncResult<T, E>` to `U` by applying fallback function `fallbackFn` to a contained `Err` value, or function `f` to a contained `Ok` value.
+     * Calls `f` with the `Ok` value, or `fallbackFn` with the error.
      */
     mapOrElse<U>(fallbackFn: (err: E) => U, f: (val: T) => U): Promise<U>;
 
     /**
-     * Async version of `mapOrElse`. Maps an `AsyncResult<T, E>` to `Promise<U>` by applying async fallback function `fallbackFn` to a contained `Err` value, or async function `f` to a contained `Ok` value.
+     * Async version of `mapOrElse`.
      */
     mapOrElseAsync<U>(
         fallbackFn: (err: E) => PromiseLike<U>,
@@ -83,47 +78,43 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     ): Promise<U>;
 
     /**
-     * Maps an `AsyncResult<T, E>` to `AsyncResult<T, F>` by applying a function to a contained `Err` value, leaving an `Ok` value untouched.
+     * Applies `f` to the error.
      */
     mapErr<F>(f: (err: E) => F): AsyncResult<T, F>;
 
     /**
-     * Async version of `mapErr`. Maps an `AsyncResult<T, E>` to `AsyncResult<T, F>` by applying an async function to a contained `Err` value, leaving an `Ok` value untouched.
+     * Async version of `mapErr`.
      */
     mapErrAsync<F>(f: (err: E) => PromiseLike<F>): AsyncResult<T, F>;
 
     /**
-     * Calls a function with a reference to the contained value if `Ok`.
-     *
-     * Returns the original result.
+     * Calls `f` with the `Ok` value and returns the original result.
      */
     inspect(f: (val: T) => void): AsyncResult<T, E>;
 
     /**
-     * Async version of `inspect`. Calls an async function with a reference to the contained value if `Ok`, then returns the original result.
+     * Async version of `inspect`.
      */
     inspectAsync(f: (val: T) => PromiseLike<void>): AsyncResult<T, E>;
 
     /**
-     * Calls a function with a reference to the contained value if `Err`.
-     *
-     * Returns the original result.
+     * Calls `f` with the error and returns the original result.
      */
     inspectErr(f: (err: E) => void): AsyncResult<T, E>;
 
     /**
-     * Async version of `inspectErr`. Calls an async function with a reference to the contained value if `Err`, then returns the original result.
+     * Async version of `inspectErr`.
      */
     inspectErrAsync(f: (err: E) => PromiseLike<void>): AsyncResult<T, E>;
 
     /**
      * Returns an async iterator that yields the `Ok` value once, or nothing for `Err`.
-     * Promise-like payloads are awaited. Source and payload rejections propagate.
+     * It awaits a promise-like payload. Source and payload rejections propagate.
      */
     iter(): AsyncIterableIterator<Awaited<T>, undefined, unknown>;
 
     /**
-     * Same as `iter`. Lets `for await...of` read the `Ok` value.
+     * Same as `iter`, for `for await...of`.
      */
     [Symbol.asyncIterator](): AsyncIterableIterator<
         Awaited<T>,
@@ -132,9 +123,9 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     >;
 
     /**
-     * Resolves to `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
+     * Returns `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
      *
-     * Values and errors are compared as in `Result.eq`.
+     * Compares values and errors as `Result.eq` does.
      */
     eq<T2, E2>(
         other: Result<T2, E2> | PromiseLike<Result<T2, E2>>,
@@ -143,37 +134,37 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     ): Promise<boolean>;
 
     /**
-     * Returns the contained `Ok` value.
+     * Returns the `Ok` value.
      *
-     * @throws Rejects with `PanicError` with `msg` and the error value on `Err`.
+     * @throws `PanicError` with `msg` and the error value on `Err`.
      */
     expect(msg: string): Promise<T>;
 
     /**
-     * Returns the contained `Ok` value.
+     * Returns the `Ok` value.
      *
-     * @throws Rejects with `PanicError` with the error value on `Err`.
+     * @throws `PanicError` with the error value on `Err`.
      */
     unwrap(): Promise<T>;
 
     /**
-     * Returns the contained `Err` value.
+     * Returns the error.
      *
-     * @throws Rejects with `PanicError` with `msg` and the success value on `Ok`.
+     * @throws `PanicError` with `msg` and the success value on `Ok`.
      */
     expectErr(msg: string): Promise<E>;
 
     /**
-     * Returns the contained `Err` value.
+     * Returns the error.
      *
-     * @throws Rejects with `PanicError` with the success value on `Ok`.
+     * @throws `PanicError` with the success value on `Ok`.
      */
     unwrapErr(): Promise<E>;
 
     /**
-     * Returns `res` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+     * Returns `res` if the result is `Ok`, otherwise the original `Err`.
      *
-     * JavaScript evaluates the operand before the call. Use `andThen` to compute it only on `Ok`.
+     * Use `andThen` to compute `res` only on `Ok`.
      */
     and<U, E2>(res: Result<U, E2>): AsyncResult<U, E | E2>;
     and<U, E2>(res: PromiseLike<Result<U, E2>>): AsyncResult<U, E | E2>;
@@ -186,21 +177,21 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     ): AsyncResult<U, E | E2>;
 
     /**
-     * Calls `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+     * Calls `f` with the `Ok` value, or returns the original `Err`.
      */
     andThen<U, F>(f: (val: T) => Result<U, F>): AsyncResult<U, E | F>;
 
     /**
-     * Async version of `andThen`. Calls an async `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+     * Async version of `andThen`.
      */
     andThenAsync<U, F>(
         f: (val: T) => PromiseLike<Result<U, F>>
     ): AsyncResult<U, E | F>;
 
     /**
-     * Returns `res` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+     * Returns the result if it is `Ok`, otherwise `res`.
      *
-     * JavaScript evaluates the operand before the call. Use `orElse` to compute it only on `Err`.
+     * Use `orElse` to compute `res` only on `Err`.
      */
     or<T2, F>(res: Result<T2, F>): AsyncResult<T | T2, F>;
     or<T2, F>(res: PromiseLike<Result<T2, F>>): AsyncResult<T | T2, F>;
@@ -213,52 +204,51 @@ export interface AsyncResult<T, E> extends PromiseLike<Result<T, E>> {
     ): AsyncResult<T | T2, F>;
 
     /**
-     * Calls `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+     * Returns the result if it is `Ok`, otherwise calls `f` with the error.
      */
     orElse<T2, F>(f: (err: E) => Result<T2, F>): AsyncResult<T | T2, F>;
 
     /**
-     * Async version of `orElse`. Calls an async `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+     * Async version of `orElse`.
      */
     orElseAsync<T2, F>(
         f: (err: E) => PromiseLike<Result<T2, F>>
     ): AsyncResult<T | T2, F>;
 
     /**
-     * Returns the contained `Ok` value or a provided default.
+     * Returns the `Ok` value, or `fallback` on `Err`.
      *
-     * JavaScript evaluates the fallback before the call. Use `unwrapOrElse` to compute it only on `Err`.
+     * Use `unwrapOrElse` to compute the fallback only on `Err`.
      */
     unwrapOr<T2>(fallback: T2): Promise<T | T2>;
 
     /**
-     * Returns the contained `Ok` value, or calls `f` with the error.
+     * Returns the `Ok` value, or calls `f` with the error.
      */
     unwrapOrElse<T2>(f: (err: E) => T2): Promise<T | T2>;
 
     /**
-     * Returns the `Ok` value, or awaits `f` with the error.
+     * Async version of `unwrapOrElse`.
      */
     unwrapOrElseAsync<T2>(f: (err: E) => PromiseLike<T2>): Promise<T | T2>;
 
     /**
-     * Converts from `AsyncResult<Result<T, E>, E>` to `AsyncResult<T, E>`.
+     * Removes one level of nesting. The error type includes both error types.
      *
-     * **Async note:** If the inner value is not a `Result`, this produces a rejected `Promise`
-     * with `FlattenError` rather than a synchronous throw.
+     * @throws `FlattenError` if an `Ok` value is not a `Result`.
      */
     flatten<U, F>(this: AsyncResult<Result<U, F>, E>): AsyncResult<U, E | F>;
 
     /**
-     * Transposes an `AsyncResult` of an `Option` into an `AsyncOption` of a `Result`.
+     * Converts `Ok(Some(value))` to `Some(Ok(value))`, `Ok(None)` to `None`,
+     * and `Err(error)` to `Some(Err(error))`.
      *
-     * **Async note:** If the inner value is not an `Option`, this produces a rejected `Promise`
-     * with `TransposeError` rather than a synchronous throw.
+     * @throws `TransposeError` if an `Ok` value is not an `Option`.
      */
     transpose<T, E>(this: AsyncResult<Option<T>, E>): AsyncOption<Result<T, E>>;
 
     /**
-     * Matches the `Result` with two functions, one for each variant.
+     * Calls the handler for the current variant.
      */
     match<U>(handlers: { Ok: (val: T) => U; Err: (err: E) => U }): Promise<U>;
 }
