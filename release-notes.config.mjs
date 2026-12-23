@@ -2,11 +2,13 @@ import conventionalCommits, {
     DEFAULT_COMMIT_TYPES
 } from 'conventional-changelog-conventionalcommits';
 
-// Show these hidden types. The first matching entry wins.
+// Show docs and dependency updates. The first matching entry wins, and the last
+// one only gives other breaking chores a place in the order.
 const types = [
     ...DEFAULT_COMMIT_TYPES.filter(({ type }) => !/^(chore|docs)$/.test(type)),
     { type: 'docs', section: 'Documentation' },
-    { type: 'chore', section: 'Dependency Updates' }
+    { type: 'chore', section: 'Dependency Updates' },
+    { type: 'chore', section: 'Miscellaneous Chores' }
 ];
 
 export default () => {
@@ -15,12 +17,16 @@ export default () => {
 
     preset.writer.transform = (commit, context) => {
         const entry = transform(commit, context);
-        const isHiddenChore =
-            commit.type === 'chore' &&
-            (commit.scope || commit.subject !== 'update deps');
+        if (
+            commit.type !== 'chore' ||
+            (!commit.scope && commit.subject === 'update deps')
+        )
+            return entry;
 
         // Breaking changes stay in the notes, whatever their type.
-        return isHiddenChore && !entry?.notes.length ? undefined : entry;
+        return entry?.notes.length
+            ? { ...entry, type: 'Miscellaneous Chores' }
+            : undefined;
     };
 
     return preset;
