@@ -21,7 +21,12 @@ import {
     assertString,
     formatPayload
 } from './utils/guards';
-import { INSPECT, type Inspect, inspectVariant } from './utils/inspect';
+import {
+    INSPECT,
+    type Inspect,
+    type InspectOptions,
+    inspectVariant
+} from './utils/inspect';
 import type {
     Matched,
     AsyncResult,
@@ -47,7 +52,11 @@ export abstract class OptionCore<T> {
         return this._isSome ? `Some(${formatPayload(this.unwrap())})` : `None`;
     }
 
-    [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
+    [INSPECT](
+        depth: number | null,
+        options: InspectOptions,
+        inspect: Inspect
+    ): string | object {
         return this._isSome
             ? inspectVariant('Some', this.unwrap(), depth, options, inspect)
             : 'None';

@@ -13,7 +13,12 @@ import {
     describePayload,
     formatPayload
 } from './utils/guards';
-import { INSPECT, type Inspect, inspectVariant } from './utils/inspect';
+import {
+    INSPECT,
+    type Inspect,
+    type InspectOptions,
+    inspectVariant
+} from './utils/inspect';
 import type { ErrResult, Matched, OkResult, Result } from './types';
 
 // Methods that need only a `Result`'s public variant and payload.
@@ -32,7 +37,11 @@ export abstract class ResultCore<T, E> {
             : `Err(${formatPayload(this.unwrapErr())})`;
     }
 
-    [INSPECT](depth: number | null, options: object, inspect: Inspect): string {
+    [INSPECT](
+        depth: number | null,
+        options: InspectOptions,
+        inspect: Inspect
+    ): string | object {
         return this._isOk
             ? inspectVariant('Ok', this.unwrap(), depth, options, inspect)
             : inspectVariant('Err', this.unwrapErr(), depth, options, inspect);
