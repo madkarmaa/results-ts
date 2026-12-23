@@ -15,8 +15,8 @@ export function assertObject(value: unknown): void {
         throw new InvalidArgumentError('Argument must be an object');
 }
 
-// String conversion throws for some payloads, such as null-prototype objects.
-// Formatting must not fail or replace a panic with an unrelated error.
+// String() throws for some payloads, such as null-prototype objects. Printing
+// a container must not fail because of it.
 export function formatPayload(value: unknown): string {
     try {
         return String(value);

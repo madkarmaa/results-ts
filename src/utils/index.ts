@@ -1,7 +1,7 @@
 import { InvalidArgumentError } from '../errors';
 import type { Option, Result } from '../companions';
 
-// Share the resolved promise. Each .then call still queues its own reaction.
+// Shared, so async methods do not allocate a resolved promise per call.
 export const ASYNC_START: Promise<void> = Promise.resolve();
 
 export function isOptionOperand<T>(
@@ -33,15 +33,13 @@ export function isResultOperand(
     );
 }
 
-// Nested containers compare by value, like Rust's PartialEq. Other payloads have
-// no equality of their own beyond `===`.
+// Nested containers compare by value, like Rust's PartialEq.
 export function payloadEq(a: unknown, b: unknown): boolean {
     if (isOptionOperand(a) && isOptionOperand(b)) return a.eq(b);
     if (isResultOperand(a) && isResultOperand(b)) return a.eq(b);
     return a === b;
 }
 
-// Recognize native promises and structural thenables, including async wrappers.
 export function isPromiseLike<T>(
     value: T | PromiseLike<T>
 ): value is PromiseLike<T> {
@@ -110,7 +108,6 @@ export function resolveResultOperand<T, E>(
     return isAsyncResultOperand(value) ? value : Promise.resolve(value);
 }
 
-// Resolve both sides concurrently, then combine them.
 export function combineConcurrently<L, R, C>(
     left: PromiseLike<L>,
     right: R | PromiseLike<R>,
@@ -121,8 +118,7 @@ export function combineConcurrently<L, R, C>(
     );
 }
 
-// Err and None share this stateless iterator to avoid per-call allocations.
-// IterableIterator<never> is assignable to IterableIterator<T> without a cast.
+// Stateless, so every Err and None can share it.
 export const EMPTY_ITERATOR: IterableIterator<never> = {
     next(): IteratorResult<never, undefined> {
         return { value: undefined, done: true };
@@ -133,7 +129,7 @@ export const EMPTY_ITERATOR: IterableIterator<never> = {
     }
 };
 
-// Ok and Some use a one-item iterator instead of allocating a generator.
+// Cheaper than a generator.
 export class OneItemIterator<T> implements IterableIterator<T> {
     #done = false;
 

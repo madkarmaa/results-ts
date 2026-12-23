@@ -21,7 +21,6 @@ const validate = (record: RecordValue): Result<RecordValue, Failure> =>
     record.score > 0 ? Ok(record) : Err({ code: 'score', id: record.id });
 const hasScore = (record: RecordValue) => record.score > 0;
 
-// Supplemental workloads are reported separately from the original microbenchmarks.
 group('Workloads - synchronous pipelines', () => {
     for (const failureHeavy of [false, true]) {
         bench(

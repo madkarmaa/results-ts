@@ -2,8 +2,6 @@ import { Ok, Err, catchUnwind, type Result } from '../src/result';
 import { Some, None, type Option } from '../src/option';
 import { catchUnwindAsync } from '../src/async-result';
 
-// shared fixtures used across all bench files
-
 export const ok: Result<number, number> = Ok(1);
 export const err: Result<number, number> = Err(1);
 export const some: Option<number> = Some(1);

@@ -4,7 +4,6 @@ import { Some } from '../src/option';
 import { Ok } from '../src/result';
 import { some, none, inc, asyncInc, gt0 } from './fixtures';
 
-// Keep this map exhaustive as the public wrapper interface grows.
 for (const [variant, input] of [
     ['Some', some],
     ['None', none]

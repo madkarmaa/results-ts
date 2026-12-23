@@ -2,8 +2,8 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 
-// Inspect resolved method declarations, so an Option.map call cannot stand in
-// for AsyncOption.map, and comments or benchmark labels cannot count as coverage.
+// Resolves each call to its declaration, so Option.map does not count as coverage
+// for AsyncOption.map.
 const root = resolve(import.meta.dirname, '..');
 const configPath = resolve(root, 'tsconfig.json');
 const config = ts.readConfigFile(configPath, ts.sys.readFile);
