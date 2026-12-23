@@ -12,6 +12,8 @@ const nest = (levels: number): Option<unknown> => {
     return option;
 };
 
+const singleLine = (text: string): string => text.replace(/\s+/g, ' ');
+
 const containers = [
     ['Some', Some(deep)],
     ['Ok', Ok(deep)],
@@ -27,8 +29,8 @@ describe('the depth option', () => {
 
     it.each(containers)('prints %s in full when unlimited', (name, value) => {
         for (const depth of [null, Infinity]) {
-            const text = inspect(value, { depth });
-            expect(text.startsWith(`${name}(`)).toBe(true);
+            const text = singleLine(inspect(value, { depth }));
+            expect(text.startsWith(`{ ${name}: { a: `)).toBe(true);
             expect(text).toContain("f: 'bottom'");
         }
     });
@@ -41,9 +43,16 @@ describe('the depth option', () => {
     });
 
     it('prints every level of nested containers when unlimited', () => {
-        expect(inspect(nest(10), { depth: null })).toBe(
-            `${'Some('.repeat(10)}'bottom'${')'.repeat(10)}`
+        expect(singleLine(inspect(nest(10), { depth: null }))).toBe(
+            `${'{ Some: '.repeat(9)}Some('bottom')${' }'.repeat(9)}`
         );
+    });
+
+    it('changes how object payloads print only above depth 4', () => {
+        for (const depth of [2, 3, 4])
+            expect(inspect(Ok({ id: 1 }), { depth })).toBe('Ok({ id: 1 })');
+        for (const depth of [5, 100, Infinity, null])
+            expect(inspect(Ok({ id: 1 }), { depth })).toBe('{ Ok: { id: 1 } }');
     });
 
     it('prints a primitive payload at depth 0', () => {
@@ -65,23 +74,23 @@ describe('circular payloads', () => {
         const node: { next?: Option<unknown> } = {};
         node.next = Some<unknown>(node);
 
-        for (const depth of [2, null]) {
-            expect(inspect(node, { depth })).toContain('Some(');
-            expect(inspect(node.next, { depth })).toContain('Some(');
+        expect(inspect(node)).toContain('Some(');
+        expect(inspect(node.next)).toContain('Some(');
+        for (const value of [node, node.next]) {
+            const text = inspect(value, { depth: null });
+            expect(text).toContain('Some: ');
+            expect(text).toContain('[Circular');
         }
     });
 
-    it('ends for an option that contains itself', () => {
-        const option = Some<unknown>(1);
-        option.insert(option);
+    it.each([0, 1, 2, 4, 5, 100, Infinity, null])(
+        'ends for an option that contains itself at depth %s',
+        (depth) => {
+            const option = Some<unknown>(1);
+            option.insert(option);
 
-        expect(inspect(option).startsWith('Some(')).toBe(true);
-    });
-
-    it('ends for an option that contains itself when unlimited', () => {
-        const option = Some<unknown>(1);
-        option.insert(option);
-
-        expect(inspect(option, { depth: null }).startsWith('Some(')).toBe(true);
-    });
+            expect(() => inspect(option, { depth })).not.toThrow();
+            expect(() => inspect({ option }, { depth })).not.toThrow();
+        }
+    );
 });
