@@ -1,6 +1,11 @@
 import { PanicError } from './errors';
-import { EMPTY_ITERATOR, OneItemIterator } from './utils';
-import { assertFunction, assertObject, assertString } from './utils/guards';
+import { ASYNC_START, EMPTY_ITERATOR, OneItemIterator } from './utils';
+import {
+    assertFunction,
+    assertObject,
+    assertString,
+    describePayload
+} from './utils/guards';
 import type { ErrResult, OkResult } from './types';
 
 // Methods that need only a `Result`'s public variant and payload.
@@ -14,7 +19,9 @@ export abstract class ResultCore<T, E> {
     }
 
     toString(): string {
-        return this._isOk ? `Ok(${this.unwrap()})` : `Err(${this.unwrapErr()})`;
+        return this._isOk
+            ? `Ok(${String(this.unwrap())})`
+            : `Err(${String(this.unwrapErr())})`;
     }
 
     isOk(): this is OkResult<T, never> {
@@ -22,8 +29,8 @@ export abstract class ResultCore<T, E> {
     }
 
     isOkAnd<U extends T>(f: (val: T) => val is U): this is OkResult<U, E>;
-    isOkAnd(f: (val: T) => boolean): this is OkResult<T, E>;
-    isOkAnd(f: (val: T) => boolean): this is OkResult<T, E> {
+    isOkAnd(f: (val: T) => boolean): boolean;
+    isOkAnd(f: (val: T) => boolean): boolean {
         assertFunction(f);
         return this._isOk && f(this.unwrap());
     }
@@ -33,8 +40,8 @@ export abstract class ResultCore<T, E> {
     }
 
     isErrAnd<F extends E>(f: (err: E) => err is F): this is ErrResult<T, F>;
-    isErrAnd(f: (err: E) => boolean): this is ErrResult<T, E>;
-    isErrAnd(f: (err: E) => boolean): this is ErrResult<T, E> {
+    isErrAnd(f: (err: E) => boolean): boolean;
+    isErrAnd(f: (err: E) => boolean): boolean {
         assertFunction(f);
         return !this._isOk && f(this.unwrapErr());
     }
@@ -54,7 +61,9 @@ export abstract class ResultCore<T, E> {
         fallbackFn: (err: E) => PromiseLike<U>,
         f: (val: T) => PromiseLike<U>
     ): Promise<U> {
-        return Promise.resolve(this.mapOrElse(fallbackFn, f));
+        assertFunction(fallbackFn, "Argument 'fallbackFn'");
+        assertFunction(f, "Argument 'f'");
+        return ASYNC_START.then(() => this.mapOrElse(fallbackFn, f));
     }
 
     iter(): IterableIterator<T> {
@@ -71,7 +80,7 @@ export abstract class ResultCore<T, E> {
         assertString(msg);
         if (this._isOk) {
             const value = this.unwrap();
-            throw new PanicError(`${msg}: "${String(value)}"`, {
+            throw new PanicError(`${msg}: "${describePayload(value)}"`, {
                 cause: value
             });
         }
@@ -89,9 +98,9 @@ export abstract class ResultCore<T, E> {
 
     unwrapOrElseAsync<T2>(f: (err: E) => PromiseLike<T2>): Promise<T | T2> {
         assertFunction(f);
-        return Promise.resolve(
-            this._isOk ? this.unwrap() : f(this.unwrapErr())
-        );
+        return this._isOk
+            ? Promise.resolve(this.unwrap())
+            : ASYNC_START.then(() => f(this.unwrapErr()));
     }
 
     match<U>(handlers: { Ok: (val: T) => U; Err: (err: E) => U }): U {

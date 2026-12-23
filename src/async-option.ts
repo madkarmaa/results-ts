@@ -200,9 +200,13 @@ export class AsyncOptionImpl<T> implements AsyncOption<T> {
         this: AsyncOptionImpl<[T, U]>
     ): [AsyncOption<T>, AsyncOption<U>] {
         const pair = this.then((opt) => opt.unzip());
+        const second = pair.then(([, b]) => b);
+        // The first half already reports a source rejection. Without this,
+        // awaiting the halves in order leaves the second one unhandled.
+        second.catch(() => undefined);
         return [
             new AsyncOptionImpl(pair.then(([a]) => a)),
-            new AsyncOptionImpl(pair.then(([, b]) => b))
+            new AsyncOptionImpl(second)
         ];
     }
 

@@ -14,3 +14,13 @@ export function assertObject(value: unknown): void {
     if (typeof value !== 'object' || value === null)
         throw new InvalidArgumentError('Argument must be an object');
 }
+
+// String conversion throws for some payloads, such as null-prototype objects.
+// Formatting must not replace a panic with an unrelated error.
+export function describePayload(value: unknown): string {
+    try {
+        return String(value);
+    } catch {
+        return `[${typeof value}]`;
+    }
+}

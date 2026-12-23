@@ -2,7 +2,13 @@ import { FlattenError, PanicError, TransposeError } from './errors';
 import { AsyncResultImpl } from './async-result';
 import { None, Some } from './option';
 import { Err, Ok } from './result';
-import { ASYNC_START, EMPTY_ITERATOR, OneItemIterator } from './utils';
+import {
+    ASYNC_START,
+    EMPTY_ITERATOR,
+    OneItemIterator,
+    isOptionOperand,
+    isResultOperand
+} from './utils';
 import { assertFunction, assertObject, assertString } from './utils/guards';
 import type {
     AsyncResult,
@@ -25,7 +31,7 @@ export abstract class OptionCore<T> {
     }
 
     toString(): string {
-        return this._isSome ? `Some(${this.unwrap()})` : `None`;
+        return this._isSome ? `Some(${String(this.unwrap())})` : `None`;
     }
 
     isSome(): this is SomeOption<T> {
@@ -33,8 +39,8 @@ export abstract class OptionCore<T> {
     }
 
     isSomeAnd<U extends T>(f: (val: T) => val is U): this is SomeOption<U>;
-    isSomeAnd(f: (val: T) => boolean): this is SomeOption<T>;
-    isSomeAnd(f: (val: T) => boolean): this is SomeOption<T> {
+    isSomeAnd(f: (val: T) => boolean): boolean;
+    isSomeAnd(f: (val: T) => boolean): boolean {
         assertFunction(f);
         return this._isSome && f(this.unwrap());
     }
@@ -65,7 +71,9 @@ export abstract class OptionCore<T> {
 
     unwrapOrElseAsync(f: () => PromiseLike<T>): Promise<T> {
         assertFunction(f);
-        return Promise.resolve(this._isSome ? this.unwrap() : f());
+        return this._isSome
+            ? Promise.resolve(this.unwrap())
+            : ASYNC_START.then(() => f());
     }
 
     mapOr<U>(defaultVal: U, f: (val: T) => U): U {
@@ -83,7 +91,12 @@ export abstract class OptionCore<T> {
         defaultF: () => PromiseLike<U>,
         f: (val: T) => PromiseLike<U>
     ): Promise<U> {
-        return Promise.resolve(this.mapOrElse(defaultF, f));
+        assertFunction(defaultF, "Argument 'defaultF'");
+        assertFunction(f, "Argument 'f'");
+        if (!this._isSome) return ASYNC_START.then(() => defaultF());
+
+        const value = this.unwrap();
+        return ASYNC_START.then(() => f(value));
     }
 
     okOr<E>(err: E): Result<T, E> {
@@ -128,7 +141,7 @@ export abstract class OptionCore<T> {
         if (!this._isSome) return None();
 
         const inner = this.unwrap();
-        if (typeof inner._isSome !== 'boolean')
+        if (!isOptionOperand(inner))
             throw new FlattenError(
                 'flatten can only be called on Option<Option<T>>'
             );
@@ -140,7 +153,7 @@ export abstract class OptionCore<T> {
         if (!this._isSome) return Ok(None());
 
         const inner = this.unwrap();
-        if (typeof inner._isOk !== 'boolean')
+        if (!isResultOperand(inner))
             throw new TransposeError(
                 'transpose can only be called on Option<Result<T, E>>'
             );

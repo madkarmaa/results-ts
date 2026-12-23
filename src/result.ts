@@ -1,6 +1,11 @@
 import { FlattenError, PanicError, TransposeError } from './errors';
-import { ASYNC_START, isResultOperand, resolveResultOperand } from './utils';
-import { assertFunction } from './utils/guards';
+import {
+    ASYNC_START,
+    isOptionOperand,
+    isResultOperand,
+    resolveResultOperand
+} from './utils';
+import { assertFunction, describePayload } from './utils/guards';
 import { AsyncResultImpl } from './async-result';
 import { Some, None } from './option';
 import { ResultCore } from './result-core';
@@ -47,7 +52,7 @@ class ResultImpl<T, E> extends ResultCore<T, E> implements ResultMethods<T, E> {
         const state = this.#state;
         if (!this.#ok) return state as E;
         throw new PanicError(
-            `called \`Result.unwrapErr()\` on an \`Ok\` value: "${String(state)}"`,
+            `called \`Result.unwrapErr()\` on an \`Ok\` value: "${describePayload(state)}"`,
             { cause: state }
         );
     }
@@ -200,7 +205,7 @@ class ResultImpl<T, E> extends ResultCore<T, E> implements ResultMethods<T, E> {
         if (!this.#ok) return Err(this.unwrapErr());
 
         const inner = this.unwrap();
-        if (typeof inner._isOk !== 'boolean')
+        if (!isResultOperand(inner))
             throw new FlattenError(
                 'flatten can only be called on Result<Result<T, E>, E>'
             );
@@ -212,7 +217,7 @@ class ResultImpl<T, E> extends ResultCore<T, E> implements ResultMethods<T, E> {
         if (!this.#ok) return Some(Err(this.unwrapErr()));
 
         const inner = this.unwrap();
-        if (typeof inner._isSome !== 'boolean')
+        if (!isOptionOperand(inner))
             throw new TransposeError(
                 'transpose can only be called on Result<Option<T>, E>'
             );
