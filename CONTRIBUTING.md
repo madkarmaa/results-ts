@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - [Bun](https://bun.com/docs/installation)
-- Node.js [`>=22.18.0`](./.node-version)
+- Node.js [`>=22.22.1`](./.node-version)
 
 ## Setup
 
