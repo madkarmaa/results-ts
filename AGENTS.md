@@ -23,6 +23,7 @@
 - Derive code from the existing source. Reuse its naming, patterns, types, utilities, abstractions, and folder structure, and extend existing code before adding abstractions.
 - Do not invent APIs, interfaces, dependencies, behavior, or project structure. Do not leave placeholder logic.
 - When information is missing, ask for files instead of guessing, and state assumptions.
+- New features must match the Rust standard library as closely as possible, including names and behavior. Check the [official docs](https://doc.rust-lang.org/std/) first.
 - Every new feature needs both tests and benchmarks before it is done.
 - Code must be production-ready and usable as is. Include imports and types only when existing code justifies them.
 
