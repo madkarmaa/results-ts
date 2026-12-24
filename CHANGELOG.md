@@ -1,3 +1,33 @@
+## [4.5.0-canary.1](https://github.com/madkarmaa/results-ts/compare/v4.4.0...v4.5.0-canary.1) (2026-12-24)
+
+### Features
+
+- collect, compare, iterate, and print results and options ([b60dd17](https://github.com/madkarmaa/results-ts/commit/b60dd179c0ef1e00e0e70fe92ef9e655178d1c4e))
+- export Option and Result as values, so your own values need other names ([2df139b](https://github.com/madkarmaa/results-ts/commit/2df139be036580b3c5fb2af57759cb366d878cea))
+
+### Bug Fixes
+
+- align mutation, operand and panic behaviour with the docs ([f4dd05f](https://github.com/madkarmaa/results-ts/commit/f4dd05faf2169c951117038828503f8263137a14))
+- **option:** return the tested value from filter ([c2d8df2](https://github.com/madkarmaa/results-ts/commit/c2d8df29a1514939881a47c68f6015c372634f5e))
+- **option:** settle overlapping async insertions consistently ([2397ea5](https://github.com/madkarmaa/results-ts/commit/2397ea57efa11b4b1d9283db394b731cfe2e4b85))
+- report documented errors on async, nested and panic paths ([892d0a2](https://github.com/madkarmaa/results-ts/commit/892d0a29ad0ce907b96f7e875b1dd04783368496))
+- **types:** allow combinators on unions of results and options ([2c91d13](https://github.com/madkarmaa/results-ts/commit/2c91d131b37083b54baa3f12ced96780afaaa798))
+- **types:** keep both variants open after a failed predicate ([6e987aa](https://github.com/madkarmaa/results-ts/commit/6e987aa0bc069088ac8fa80a1547e9ffd36206e7))
+
+### Performance Improvements
+
+- adopt native promises in chained async methods ([36d4ec5](https://github.com/madkarmaa/results-ts/commit/36d4ec5935ece0da5218d9e08904ca3f8eeb0225))
+- construct async wrappers without a derived class ([fc392d5](https://github.com/madkarmaa/results-ts/commit/fc392d522d1eacc1905a8d5003b4ac2b3ad3916b))
+
+### Documentation
+
+- explain name clashes with Option and Result ([2b6caee](https://github.com/madkarmaa/results-ts/commit/2b6caee29fb85a46c1fb2598cf29e7fff12e5342))
+- shorten the API docs and guides ([80f5147](https://github.com/madkarmaa/results-ts/commit/80f5147d9b23ec46175bd464b8f5c4e10ddb6a2d))
+
+### Dependency Updates
+
+- update deps ([2224959](https://github.com/madkarmaa/results-ts/commit/2224959e8df774ccb69aeea1c1bd3c31132a1406))
+
 # [4.4.0](https://github.com/madkarmaa/results-ts/compare/v4.3.1...v4.4.0) (2026-10-09)
 
 ### Documentation

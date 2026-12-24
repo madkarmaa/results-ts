@@ -9,11 +9,13 @@ import './option';
 import './result.async';
 import './option.async';
 import './combinators';
-import './async-wrappers';
+import './async-option-wrappers';
+import './async-result-wrappers';
 import './async-iteration';
 import './edge-cases';
 import './state-clones';
 import './workloads';
+import './std-traits';
 
 const PUBLISH = process.env.BENCH_PUBLISH === '1';
 

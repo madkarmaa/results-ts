@@ -2,8 +2,8 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 
-// Inspect resolved method declarations, so an Option.map call cannot stand in
-// for AsyncOption.map, and comments or benchmark labels cannot count as coverage.
+// Resolves each call to its declaration, so Option.map does not count as coverage
+// for AsyncOption.map.
 const root = resolve(import.meta.dirname, '..');
 const configPath = resolve(root, 'tsconfig.json');
 const config = ts.readConfigFile(configPath, ts.sys.readFile);
@@ -130,13 +130,17 @@ for (const source of program.getSourceFiles()) {
                 }
             }
             if (access.name.text === 'then') {
-                const type = checker.typeToString(
-                    checker.getTypeAtLocation(access.expression)
-                );
+                const receiver = checker.getTypeAtLocation(access.expression);
+                const types = (
+                    receiver.isUnion() ? receiver.types : [receiver]
+                ).map((type) => checker.typeToString(type));
                 for (const family of ['AsyncOption', 'AsyncResult']) {
                     if (
-                        type.startsWith(`${family}<`) ||
-                        type.startsWith(`${family}Impl<`)
+                        types.some(
+                            (type) =>
+                                type.startsWith(`${family}<`) ||
+                                type.startsWith(`${family}Impl<`)
+                        )
                     ) {
                         destination.add(`${family}.then`);
                     }

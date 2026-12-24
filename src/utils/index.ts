@@ -1,34 +1,45 @@
-import type { Option } from '../option';
-import type { Result } from '../result';
+import { InvalidArgumentError } from '../errors';
+import type { Option, Result } from '../companions';
 
-export * from './either';
-
-// Share the resolved promise. Each .then call still queues its own reaction.
+// Shared, so async methods do not allocate a resolved promise per call.
 export const ASYNC_START: Promise<void> = Promise.resolve();
 
 export function isOptionOperand<T>(
     value: Option<T> | PromiseLike<Option<T>>
-): value is Option<T> {
+): value is Option<T>;
+export function isOptionOperand(value: unknown): value is Option<unknown>;
+export function isOptionOperand(value: unknown): value is Option<unknown> {
+    const operand = value as Partial<Option<unknown>> | null | undefined;
     return (
-        ((typeof value === 'object' && value !== null) ||
-            typeof value === 'function') &&
-        '_isSome' in value &&
-        typeof value._isSome === 'boolean'
+        typeof operand?._isSome === 'boolean' &&
+        typeof operand.unwrap === 'function'
     );
 }
 
 export function isResultOperand<T, E>(
     value: Result<T, E> | PromiseLike<Result<T, E>>
-): value is Result<T, E> {
+): value is Result<T, E>;
+export function isResultOperand(
+    value: unknown
+): value is Result<unknown, unknown>;
+export function isResultOperand(
+    value: unknown
+): value is Result<unknown, unknown> {
+    const operand = value as
+        Partial<Result<unknown, unknown>> | null | undefined;
     return (
-        ((typeof value === 'object' && value !== null) ||
-            typeof value === 'function') &&
-        '_isOk' in value &&
-        typeof value._isOk === 'boolean'
+        typeof operand?._isOk === 'boolean' &&
+        typeof operand.unwrap === 'function'
     );
 }
 
-// Recognize native promises and structural thenables, including async wrappers.
+// Nested containers compare by value, like Rust's PartialEq.
+export function payloadEq(a: unknown, b: unknown): boolean {
+    if (isOptionOperand(a) && isOptionOperand(b)) return a.eq(b);
+    if (isResultOperand(a) && isResultOperand(b)) return a.eq(b);
+    return a === b;
+}
+
 export function isPromiseLike<T>(
     value: T | PromiseLike<T>
 ): value is PromiseLike<T> {
@@ -73,8 +84,41 @@ export function isAsyncResultOperand<T, E>(
     );
 }
 
-// Err and None share this stateless iterator to avoid per-call allocations.
-// IterableIterator<never> is assignable to IterableIterator<T> without a cast.
+// Chained callbacks return the native promise inside a wrapper, so the engine
+// adopts it directly instead of calling the wrapper's own then method.
+export function backing<T>(
+    value: PromiseLike<T> & { readonly promise?: PromiseLike<T> }
+): PromiseLike<T> {
+    return value.promise ?? value;
+}
+
+export function resolveOptionOperand<T>(
+    value: PromiseLike<Option<T>>
+): PromiseLike<Option<T>> {
+    if (!isPromiseLike(value))
+        throw new InvalidArgumentError('Argument must be an Option');
+    return isAsyncOptionOperand(value) ? value : Promise.resolve(value);
+}
+
+export function resolveResultOperand<T, E>(
+    value: PromiseLike<Result<T, E>>
+): PromiseLike<Result<T, E>> {
+    if (!isPromiseLike(value))
+        throw new InvalidArgumentError('Argument must be a Result');
+    return isAsyncResultOperand(value) ? value : Promise.resolve(value);
+}
+
+export function combineConcurrently<L, R, C>(
+    left: PromiseLike<L>,
+    right: R | PromiseLike<R>,
+    combine: (left: L, right: R) => C
+): Promise<C> {
+    return Promise.all([left, right]).then(([left, right]) =>
+        combine(left, right)
+    );
+}
+
+// Stateless, so every Err and None can share it.
 export const EMPTY_ITERATOR: IterableIterator<never> = {
     next(): IteratorResult<never, undefined> {
         return { value: undefined, done: true };
@@ -85,7 +129,7 @@ export const EMPTY_ITERATOR: IterableIterator<never> = {
     }
 };
 
-// Ok and Some use a one-item iterator instead of allocating a generator.
+// Cheaper than a generator.
 export class OneItemIterator<T> implements IterableIterator<T> {
     #done = false;
 

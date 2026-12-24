@@ -21,7 +21,6 @@ const validate = (record: RecordValue): Result<RecordValue, Failure> =>
     record.score > 0 ? Ok(record) : Err({ code: 'score', id: record.id });
 const hasScore = (record: RecordValue) => record.score > 0;
 
-// Supplemental workloads are reported separately from the original microbenchmarks.
 group('Workloads - synchronous pipelines', () => {
     for (const failureHeavy of [false, true]) {
         bench(
@@ -132,9 +131,13 @@ group('Workloads - synchronous pipelines', () => {
 });
 
 group('Workloads - structural operands', () => {
-    // These operands test validation by discriminator, as in the structural tests.
-    const result = { _isOk: true } as unknown as Result<RecordValue, Failure>;
-    const option = { _isSome: true } as unknown as Option<RecordValue>;
+    // Operands from another realm or install are recognized by their shape.
+    const unwrap = () => fallback;
+    const result = { _isOk: true, unwrap } as unknown as Result<
+        RecordValue,
+        Failure
+    >;
+    const option = { _isSome: true, unwrap } as unknown as Option<RecordValue>;
 
     bench('Result structural object operands', () => {
         do_not_optimize(Ok(fallback).and(result));

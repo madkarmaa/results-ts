@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - [Bun](https://bun.com/docs/installation)
-- Node.js [`>=22.18.0`](./.node-version)
+- Node.js [`>=22.22.1`](./.node-version)
 
 ## Setup
 
@@ -38,8 +38,3 @@ bun run typecheck && bun run test
 
 - Keep PRs focused and small.
 - Use [conventional commit](https://www.conventionalcommits.org/) messages.
-- Describe what changed, why, and any tradeoffs.
-
-## Reporting issues
-
-Open an issue with expected behavior, actual behavior, reproduction steps, and your Bun/Node versions.

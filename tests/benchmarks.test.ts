@@ -4,8 +4,7 @@ const benchmarks = vi.hoisted(
     () => [] as { name: string; run: () => unknown }[]
 );
 
-// Execute the actual runner's registered workloads once without timing them.
-// This catches missing imports and broken callbacks during ordinary test runs.
+// Runs every benchmark once, untimed, to catch broken ones.
 vi.mock('mitata', () => ({
     bench: (name: string, run: () => unknown) => {
         benchmarks.push({ name, run });

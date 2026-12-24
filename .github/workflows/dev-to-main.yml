@@ -6,21 +6,25 @@ on:
             - dev
     workflow_dispatch:
 
-env:
-    MESSAGE: merge branch `${{ github.head_ref || github.ref_name }}` to `main`
+permissions:
+    contents: read
+    pull-requests: write
 
 jobs:
     pull-request:
         name: Open pull request
         runs-on: ubuntu-latest
+        timeout-minutes: 10
         steps:
-            - name: Checkout
-              uses: actions/checkout@v6
-
             - name: Open pull request
-              uses: repo-sync/pull-request@v2
-              with:
-                  destination_branch: 'main'
-                  pr_title: 'chore: ${{ env.MESSAGE }}'
-                  pr_body: 'This pull request will ${{ env.MESSAGE }}.'
-                  pr_draft: true
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  HEAD: ${{ github.ref_name }}
+              run: |
+                  open=$(gh pr list --base main --head "$HEAD" --state open --json number --jq length)
+                  if [ "$open" -eq 0 ]; then
+                      gh pr create --draft --base main --head "$HEAD" \
+                          --title "chore: merge branch \`$HEAD\` to \`main\`" \
+                          --body "This pull request will merge branch \`$HEAD\` to \`main\`."
+                  fi

@@ -21,11 +21,12 @@ jobs:
     release:
         name: Release
         runs-on: ubuntu-latest
+        timeout-minutes: 30
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   ref: main
                   fetch-depth: 0
@@ -33,15 +34,15 @@ jobs:
                   token: ${{ secrets.SR_TOKEN }}
 
             - name: Cache dependencies
-              uses: actions/cache@v5
+              uses: actions/cache@v6
               with:
                   path: '**/node_modules'
                   key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
 
-            - name: Install Node.js # required for tsdown, see https://github.com/rolldown/tsdown/releases/tag/v0.22.0
-              uses: actions/setup-node@v6
+            - name: Install Node.js # semantic-release 26 requires Node >=26.13
+              uses: actions/setup-node@v7
               with:
-                  node-version: 24
+                  node-version: 26
 
             - name: Install Bun
               uses: oven-sh/setup-bun@v2
@@ -123,26 +124,27 @@ jobs:
     canary:
         name: Canary Release
         runs-on: ubuntu-latest
+        timeout-minutes: 30
         if: github.ref == 'refs/heads/dev'
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   fetch-depth: 0
                   persist-credentials: true
                   token: ${{ secrets.SR_TOKEN }}
 
             - name: Cache dependencies
-              uses: actions/cache@v5
+              uses: actions/cache@v6
               with:
                   path: '**/node_modules'
                   key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
 
-            - name: Install Node.js
-              uses: actions/setup-node@v6
+            - name: Install Node.js # semantic-release 26 requires Node >=26.13
+              uses: actions/setup-node@v7
               with:
-                  node-version: 24
+                  node-version: 26
 
             - name: Install Bun
               uses: oven-sh/setup-bun@v2

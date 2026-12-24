@@ -9,8 +9,6 @@ body:
       id: feature_description
       attributes:
           label: What would you like added?
-          description: Describe the method or behavior you'd like to see.
-          placeholder: Describe the method or behavior you'd like to see.
       validations:
           required: true
 
@@ -18,10 +16,8 @@ body:
       id: rust_equivalent
       attributes:
           label: Rust equivalent
-          description: Link or describe the Rust Result/Option method this maps to, if applicable.
+          description: The Rust Result or Option method this maps to, if any.
           placeholder: |
-              Link or describe the Rust Result/Option method this maps to, if applicable.
-
               https://doc.rust-lang.org/std/result/enum.Result.html
               https://doc.rust-lang.org/std/option/enum.Option.html
 
@@ -29,7 +25,6 @@ body:
       id: proposed_api
       attributes:
           label: Proposed API usage
-          description: Show how you would use the API in a short code example.
           render: typescript
       validations:
           required: true
@@ -37,8 +32,6 @@ body:
     - type: textarea
       id: rationale
       attributes:
-          label: Why?
-          description: Explain which problem this method or behavior would solve.
-          placeholder: Explain which problem this method or behavior would solve.
+          label: What problem would it solve?
       validations:
           required: true

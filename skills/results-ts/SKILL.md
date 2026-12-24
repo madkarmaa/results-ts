@@ -6,11 +6,11 @@ license: MIT
 
 # Use results-ts
 
-Check the project's installed `results-ts` version and declarations before using a method. These examples use v4 APIs. Follow the installed declarations if the version differs. Keep the project's error model and change only the requested code.
+These examples use v4. Check the installed version, and follow its declarations if they differ. Keep the project's error model.
 
-Install with `bun add results-ts` if needed, or use the project's existing package manager. Import values and types from `results-ts`. Implementation classes and error classes are private.
+Install with the project's package manager. Import values and types from `results-ts`. Implementation and error classes are private.
 
-Return `AsyncResult<T, E>` or `AsyncOption<T>` from APIs that produce async containers. Return the wrapper from an ordinary function. Adding `async` makes the function return a native Promise, so callers lose the wrapper's methods. Use native promises of containers only to work with an existing dependency.
+Return `AsyncResult<T, E>` or `AsyncOption<T>` from async APIs, using an ordinary function. An `async` function returns a native Promise, and callers lose the wrapper's methods.
 
 ## Choose the operation
 
@@ -28,13 +28,11 @@ Return `AsyncResult<T, E>` or `AsyncOption<T>` from APIs that produce async cont
 | Convert absence to an error                    | `okOr(error)` / `okOrElse(() => error)`                              |
 | Convert a Result to an Option                  | `ok()` for success / `err()` for error, discarding the other variant |
 
-`map` wraps its callback's return value. Use `andThen` when the callback returns a Result or Option to avoid nesting. Result chaining preserves the union of error types. `orElse` replaces the error type with the recovery function's error type.
+`andThen` on a Result keeps the union of error types. `orElse` replaces the error type.
 
 ## Keep failures typed
 
-Return Result or AsyncResult for operations that can fail. Code you control must return Err for recoverable failures. Do not throw an error just to capture it in a container. Use discriminated unions for application errors and narrow unknown input before treating it as a domain type. Avoid `any` and casts that hide mismatched success or error types.
-
-Avoid `catchUnwind` and `catchUnwindAsync`. Use them only when a dependency throws or rejects, you cannot change that behavior, and no suitable nonthrowing or Result-returning API exists. Some Node APIs require this exception. Do not use these adapters for routine failures, general try/catch, or creating an AsyncResult.
+Return Err for recoverable failures. Never throw an error just to capture it in a container. Use discriminated unions for errors, and narrow unknown input before treating it as a domain type. Avoid `any` and casts that hide mismatched types.
 
 ```typescript
 import { Err, Ok, type Result } from 'results-ts';
@@ -57,22 +55,21 @@ const message = parseId('42')
 // message is 'ID: 43'.
 ```
 
-Use `match` or fallbacks for recoverable outcomes. `unwrap` and `expect` throw on Err or None. `unwrapErr` and `expectErr` throw on Ok. Use these methods only when that variant would indicate a bug. Access payloads through methods. The library has no public `.value` or `.error` properties.
+`unwrap` and `expect` throw on Err or None. `unwrapErr` and `expectErr` throw on Ok. Use them only when that variant would be a bug. There is no public `.value` or `.error` property.
 
 ## Avoid eager work and uncaught failures
 
-- JavaScript evaluates arguments to `and`, `or`, `unwrapOr`, `mapOr`, and `okOr` before calling the method. Use callback alternatives when work should run only for the selected variant.
-- Callback exceptions propagate. Ordinary chains do not convert throws or promise rejections to Err.
-- `AsyncResult` and `AsyncOption` are exported types, not constructors. Create wrappers through async methods.
+- JavaScript evaluates arguments to `and`, `or`, `unwrapOr`, `mapOr`, and `okOr` before the call. Use the callback alternatives for work that only one variant needs.
+- Errors thrown in callbacks and rejected promises propagate. They do not become Err.
+- `AsyncResult` and `AsyncOption` are types, not constructors. Create wrappers through async methods.
 - Option methods such as `insert`, `take`, and `replace` mutate the receiver.
 
 ## Read details for the task
 
-- For async chains, existing Promise APIs, or unavoidable external exceptions, read [async and exceptions](references/async-and-exceptions.md).
-- For nullish input, Option mutation, nested containers, or tuples, read [Option and composition](references/option-and-composition.md).
+- For async chains, existing Promise APIs, or external calls that throw, read [async and exceptions](references/async-and-exceptions.md).
+- For nullish input, Option mutation, collecting, comparing, nested containers, or tuples, read [Option and composition](references/option-and-composition.md).
+- For the full guides and API, read [llms.txt](https://results-ts.madkarma.top/llms.txt) instead of the website's HTML.
 
-Read [llms.txt](https://results-ts.madkarma.top/llms.txt) for online guides and API details instead of the website's HTML. Check signatures against the project's installed declarations.
+In the library repository, `src/index.ts` lists the exports and `src/types/` documents the methods.
 
-In the library repository, verify exports and behavior in `src/index.ts`, `src/result.ts`, `src/option.ts`, `src/async-result.ts`, and `src/async-option.ts`. Consuming projects need not contain these source files.
-
-Run the project's typecheck and tests for the changed code. Test both variants. For async code, test Err values and rejected operations separately.
+Test both variants. For async code, also test rejected operations.

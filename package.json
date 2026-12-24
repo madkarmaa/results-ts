@@ -1,6 +1,6 @@
 {
     "name": "results-ts",
-    "version": "4.4.0",
+    "version": "4.5.0-canary.1",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/madkarmaa/results-ts.git"
@@ -8,29 +8,30 @@
     "main": "./dist/index.js",
     "devDependencies": {
         "@catppuccin/vitepress": "^0.1.4",
-        "@commitlint/cli": "^21.2.3",
-        "@commitlint/config-conventional": "^21.2.3",
-        "@semantic-release/changelog": "^7.0.0",
-        "@semantic-release/git": "^11.0.1",
-        "@types/bun": "^1.4.2",
-        "@types/node": "^26.6.4",
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
+        "@semantic-release/changelog": "^8.0.0",
+        "@semantic-release/git": "^12.0.0",
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.6.12",
+        "conventional-changelog-conventionalcommits": "^10.4.3",
         "husky": "^9.1.7",
-        "lint-staged": "^17.6.0",
+        "lint-staged": "^17.7.1",
         "mitata": "^1.0.34",
-        "prettier": "3.9.9",
-        "semantic-release": "^25.0.9",
-        "tsdown": "^0.23.0",
+        "prettier": "3.10.3",
+        "semantic-release": "^26.0.3",
+        "tsdown": "^0.23.12",
         "typedoc": "^0.28.20",
-        "typedoc-plugin-markdown": "^4.13.1",
+        "typedoc-plugin-markdown": "^4.14.1",
         "typedoc-plugin-missing-exports": "^4.1.4",
         "typescript": "^6.0.3",
         "vitepress": "^1.6.4",
-        "vitest": "^5.0.3"
+        "vitest": "^5.1.2"
     },
     "exports": {
         ".": {
-            "default": "./dist/index.js",
-            "types": "./dist/index.d.ts"
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
         },
         "./package.json": "./package.json"
     },
