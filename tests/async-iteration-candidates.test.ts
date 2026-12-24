@@ -146,13 +146,11 @@ for (const [name, create] of Object.entries(iteratorCandidates)) {
             const iterator = create(source.promise);
             const failure = new Error('iterator failed');
             const first = iterator.next();
-            // yield* forwards throw to the synchronous iterator, which has no
-            // throw method. This difference rules delegation out as a replacement.
+            // yield* forwards throw to the synchronous iterator, which has no throw
+            // method. Node 22 rethrows the failure. Newer engines throw a TypeError.
             const thrown =
                 name === 'delegate'
-                    ? expect(iterator.throw?.(failure)).rejects.toThrow(
-                          TypeError
-                      )
+                    ? expect(iterator.throw?.(failure)).rejects.toThrow()
                     : expect(iterator.throw?.(failure)).rejects.toBe(failure);
             source.resolve(Some(5));
             expect(await first).toEqual({ done: false, value: 5 });
