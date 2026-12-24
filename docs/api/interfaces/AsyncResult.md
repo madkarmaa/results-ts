@@ -6,15 +6,14 @@
 
 # Interface: AsyncResult\<T, E\>
 
-Defined in: [async-result.ts:16](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L16)
+Defined in: [types/async-result.ts:13](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L13)
 
-An awaitable wrapper around `Result<T, E>` with chainable methods.
+An awaitable `Result<T, E>` with chainable methods.
 
 `and` and `or` accept sync or promise-like operands. Async operands resolve
 concurrently with the receiver. Either rejection propagates.
 
 Methods that throw on `Result` reject on `AsyncResult`.
-For example, `unwrap` rejects on `Err`, and `flatten` rejects a non-nested value.
 
 ## Extends
 
@@ -32,33 +31,131 @@ For example, `unwrap` rejects on `Err`, and `flatten` rejects a non-nested value
 
 ## Methods
 
+### \[asyncIterator\]()
+
+> **\[asyncIterator\]**(): `AsyncIterableIterator`\<`Awaited`\<`T`\>, `undefined`, `unknown`\>
+
+Defined in: [types/async-result.ts:119](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L119)
+
+Same as `iter`, for `for await...of`.
+
+#### Returns
+
+`AsyncIterableIterator`\<`Awaited`\<`T`\>, `undefined`, `unknown`\>
+
+***
+
 ### and()
+
+#### Call Signature
 
 > **and**\<`U`, `E2`\>(`res`): `AsyncResult`\<`U`, `E` \| `E2`\>
 
-Defined in: [async-result.ts:160](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L160)
+Defined in: [types/async-result.ts:169](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L169)
 
-Returns `res` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+Returns `res` if the result is `Ok`, otherwise the original `Err`.
 
-JavaScript evaluates the operand before the call. Use `andThen` to compute it only on `Ok`.
+Use `andThen` to compute `res` only on `Ok`.
 
-#### Type Parameters
+##### Type Parameters
 
-##### U
+###### U
 
 `U`
 
-##### E2
+###### E2
 
 `E2`
 
-#### Parameters
+##### Parameters
 
-##### res
+###### res
+
+[`Result`](../type-aliases/Result.md)\<`U`, `E2`\>
+
+##### Returns
+
+`AsyncResult`\<`U`, `E` \| `E2`\>
+
+#### Call Signature
+
+> **and**\<`U`, `E2`\>(`res`): `AsyncResult`\<`U`, `E` \| `E2`\>
+
+Defined in: [types/async-result.ts:170](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L170)
+
+##### Type Parameters
+
+###### U
+
+`U`
+
+###### E2
+
+`E2`
+
+##### Parameters
+
+###### res
+
+`PromiseLike`\<[`Result`](../type-aliases/Result.md)\<`U`, `E2`\>\>
+
+##### Returns
+
+`AsyncResult`\<`U`, `E` \| `E2`\>
+
+#### Call Signature
+
+> **and**\<`Self`, `Other`\>(`this`, `res`): `AndResult`\<`Self`, `Other`\>
+
+Defined in: [types/async-result.ts:171](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L171)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `ResultOperand`
+
+###### Other
+
+`Other` *extends* `ResultOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### res
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`AndResult`\<`Self`, `Other`\>
+
+#### Call Signature
+
+> **and**\<`U`, `E2`\>(`res`): `AsyncResult`\<`U`, `E` \| `E2`\>
+
+Defined in: [types/async-result.ts:175](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L175)
+
+##### Type Parameters
+
+###### U
+
+`U`
+
+###### E2
+
+`E2`
+
+##### Parameters
+
+###### res
 
 [`Result`](../type-aliases/Result.md)\<`U`, `E2`\> \| `PromiseLike`\<[`Result`](../type-aliases/Result.md)\<`U`, `E2`\>\>
 
-#### Returns
+##### Returns
 
 `AsyncResult`\<`U`, `E` \| `E2`\>
 
@@ -68,9 +165,9 @@ JavaScript evaluates the operand before the call. Use `andThen` to compute it on
 
 > **andThen**\<`U`, `F`\>(`f`): `AsyncResult`\<`U`, `E` \| `F`\>
 
-Defined in: [async-result.ts:167](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L167)
+Defined in: [types/async-result.ts:182](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L182)
 
-Calls `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+Calls `f` with the `Ok` value, or returns the original `Err`.
 
 #### Type Parameters
 
@@ -98,9 +195,9 @@ Calls `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
 
 > **andThenAsync**\<`U`, `F`\>(`f`): `AsyncResult`\<`U`, `E` \| `F`\>
 
-Defined in: [async-result.ts:172](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L172)
+Defined in: [types/async-result.ts:187](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L187)
 
-Async version of `andThen`. Calls an async `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+Async version of `andThen`.
 
 #### Type Parameters
 
@@ -124,15 +221,53 @@ Async version of `andThen`. Calls an async `f` if the result is `Ok`, otherwise 
 
 ***
 
+### eq()
+
+> **eq**\<`T2`, `E2`\>(`other`, `okEq?`, `errEq?`): `Promise`\<`boolean`\>
+
+Defined in: [types/async-result.ts:130](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L130)
+
+Returns `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
+
+Compares values and errors as `Result.eq` does.
+
+#### Type Parameters
+
+##### T2
+
+`T2`
+
+##### E2
+
+`E2`
+
+#### Parameters
+
+##### other
+
+[`Result`](../type-aliases/Result.md)\<`T2`, `E2`\> \| `PromiseLike`\<[`Result`](../type-aliases/Result.md)\<`T2`, `E2`\>\>
+
+##### okEq?
+
+(`a`, `b`) => `boolean`
+
+##### errEq?
+
+(`a`, `b`) => `boolean`
+
+#### Returns
+
+`Promise`\<`boolean`\>
+
+***
+
 ### err()
 
 > **err**(): [`AsyncOption`](AsyncOption.md)\<`E`\>
 
-Defined in: [async-result.ts:55](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L55)
+Defined in: [types/async-result.ts:48](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L48)
 
-Converts from `AsyncResult<T, E>` to `AsyncOption<E>`.
-
-Returns `Some` for `Err` and `None` for `Ok`.
+Converts `Err(error)` to `Some(error)` and `Ok` to `None`.
 
 #### Returns
 
@@ -144,9 +279,9 @@ Returns `Some` for `Err` and `None` for `Ok`.
 
 > **expect**(`msg`): `Promise`\<`T`\>
 
-Defined in: [async-result.ts:132](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L132)
+Defined in: [types/async-result.ts:141](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L141)
 
-Returns the contained `Ok` value.
+Returns the `Ok` value.
 
 #### Parameters
 
@@ -160,7 +295,7 @@ Returns the contained `Ok` value.
 
 #### Throws
 
-Rejects with `PanicError` if the value is an `Err`, with a panic message including the passed message, and the content of the `Err`.
+`PanicError` with `msg` and the error value on `Err`.
 
 ***
 
@@ -168,9 +303,9 @@ Rejects with `PanicError` if the value is an `Err`, with a panic message includi
 
 > **expectErr**(`msg`): `Promise`\<`E`\>
 
-Defined in: [async-result.ts:146](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L146)
+Defined in: [types/async-result.ts:155](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L155)
 
-Returns the contained `Err` value.
+Returns the error.
 
 #### Parameters
 
@@ -184,7 +319,7 @@ Returns the contained `Err` value.
 
 #### Throws
 
-Rejects with `PanicError` if the value is an `Ok`, with a panic message including the passed message, and the content of the `Ok`.
+`PanicError` with `msg` and the success value on `Ok`.
 
 ***
 
@@ -192,12 +327,9 @@ Rejects with `PanicError` if the value is an `Ok`, with a panic message includin
 
 > **flatten**\<`U`, `F`\>(`this`): `AsyncResult`\<`U`, `E` \| `F`\>
 
-Defined in: [async-result.ts:220](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L220)
+Defined in: [types/async-result.ts:240](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L240)
 
-Converts from `AsyncResult<Result<T, E>, E>` to `AsyncResult<T, E>`.
-
-**Async note:** If the inner value is not a `Result`, this produces a rejected `Promise`
-with `FlattenError` rather than a synchronous throw.
+Removes one level of nesting. The error type includes both error types.
 
 #### Type Parameters
 
@@ -219,17 +351,19 @@ with `FlattenError` rather than a synchronous throw.
 
 `AsyncResult`\<`U`, `E` \| `F`\>
 
+#### Throws
+
+`FlattenError` if an `Ok` value is not a `Result`.
+
 ***
 
 ### inspect()
 
 > **inspect**(`f`): `AsyncResult`\<`T`, `E`\>
 
-Defined in: [async-result.ts:102](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L102)
+Defined in: [types/async-result.ts:93](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L93)
 
-Calls a function with a reference to the contained value if `Ok`.
-
-Returns the original result.
+Calls `f` with the `Ok` value and returns the original result.
 
 #### Parameters
 
@@ -247,9 +381,9 @@ Returns the original result.
 
 > **inspectAsync**(`f`): `AsyncResult`\<`T`, `E`\>
 
-Defined in: [async-result.ts:107](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L107)
+Defined in: [types/async-result.ts:98](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L98)
 
-Async version of `inspect`. Calls an async function with a reference to the contained value if `Ok`, then returns the original result.
+Async version of `inspect`.
 
 #### Parameters
 
@@ -267,11 +401,9 @@ Async version of `inspect`. Calls an async function with a reference to the cont
 
 > **inspectErr**(`f`): `AsyncResult`\<`T`, `E`\>
 
-Defined in: [async-result.ts:114](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L114)
+Defined in: [types/async-result.ts:103](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L103)
 
-Calls a function with a reference to the contained value if `Err`.
-
-Returns the original result.
+Calls `f` with the error and returns the original result.
 
 #### Parameters
 
@@ -289,9 +421,9 @@ Returns the original result.
 
 > **inspectErrAsync**(`f`): `AsyncResult`\<`T`, `E`\>
 
-Defined in: [async-result.ts:119](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L119)
+Defined in: [types/async-result.ts:108](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L108)
 
-Async version of `inspectErr`. Calls an async function with a reference to the contained value if `Err`, then returns the original result.
+Async version of `inspectErr`.
 
 #### Parameters
 
@@ -309,9 +441,9 @@ Async version of `inspectErr`. Calls an async function with a reference to the c
 
 > **isErr**(): `Promise`\<`boolean`\>
 
-Defined in: [async-result.ts:36](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L36)
+Defined in: [types/async-result.ts:33](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L33)
 
-Returns a `Promise` that resolves to `true` if the result is `Err`.
+Returns `true` if the result is `Err`.
 
 #### Returns
 
@@ -323,9 +455,9 @@ Returns a `Promise` that resolves to `true` if the result is `Err`.
 
 > **isErrAnd**(`f`): `Promise`\<`boolean`\>
 
-Defined in: [async-result.ts:41](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L41)
+Defined in: [types/async-result.ts:38](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L38)
 
-Returns a `Promise` that resolves to `true` if the result is `Err` and the error inside matches a predicate.
+Returns `true` if the result is `Err` and `f` returns `true` for its error.
 
 #### Parameters
 
@@ -343,9 +475,9 @@ Returns a `Promise` that resolves to `true` if the result is `Err` and the error
 
 > **isOk**(): `Promise`\<`boolean`\>
 
-Defined in: [async-result.ts:26](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L26)
+Defined in: [types/async-result.ts:23](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L23)
 
-Returns a `Promise` that resolves to `true` if the result is `Ok`.
+Returns `true` if the result is `Ok`.
 
 #### Returns
 
@@ -357,9 +489,9 @@ Returns a `Promise` that resolves to `true` if the result is `Ok`.
 
 > **isOkAnd**(`f`): `Promise`\<`boolean`\>
 
-Defined in: [async-result.ts:31](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L31)
+Defined in: [types/async-result.ts:28](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L28)
 
-Returns a `Promise` that resolves to `true` if the result is `Ok` and its value matches the predicate.
+Returns `true` if the result is `Ok` and `f` returns `true` for its value.
 
 #### Parameters
 
@@ -377,10 +509,10 @@ Returns a `Promise` that resolves to `true` if the result is `Ok` and its value 
 
 > **iter**(): `AsyncIterableIterator`\<`Awaited`\<`T`\>, `undefined`, `unknown`\>
 
-Defined in: [async-result.ts:125](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L125)
+Defined in: [types/async-result.ts:114](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L114)
 
 Returns an async iterator that yields the `Ok` value once, or nothing for `Err`.
-Promise-like payloads are awaited. Source and payload rejections propagate.
+It awaits a promise-like payload. Source and payload rejections propagate.
 
 #### Returns
 
@@ -392,9 +524,9 @@ Promise-like payloads are awaited. Source and payload rejections propagate.
 
 > **map**\<`U`\>(`f`): `AsyncResult`\<`U`, `E`\>
 
-Defined in: [async-result.ts:60](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L60)
+Defined in: [types/async-result.ts:53](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L53)
 
-Maps an `AsyncResult<T, E>` to `AsyncResult<U, E>` by applying a function to a contained `Ok` value, leaving an `Err` value untouched.
+Applies `f` to the `Ok` value.
 
 #### Type Parameters
 
@@ -418,9 +550,9 @@ Maps an `AsyncResult<T, E>` to `AsyncResult<U, E>` by applying a function to a c
 
 > **mapAsync**\<`U`\>(`f`): `AsyncResult`\<`U`, `E`\>
 
-Defined in: [async-result.ts:65](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L65)
+Defined in: [types/async-result.ts:58](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L58)
 
-Async version of `map`. Maps an `AsyncResult<T, E>` to `AsyncResult<U, E>` by applying an async function to a contained `Ok` value, leaving an `Err` value untouched.
+Async version of `map`.
 
 #### Type Parameters
 
@@ -444,9 +576,9 @@ Async version of `map`. Maps an `AsyncResult<T, E>` to `AsyncResult<U, E>` by ap
 
 > **mapErr**\<`F`\>(`f`): `AsyncResult`\<`T`, `F`\>
 
-Defined in: [async-result.ts:90](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L90)
+Defined in: [types/async-result.ts:83](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L83)
 
-Maps an `AsyncResult<T, E>` to `AsyncResult<T, F>` by applying a function to a contained `Err` value, leaving an `Ok` value untouched.
+Applies `f` to the error.
 
 #### Type Parameters
 
@@ -470,9 +602,9 @@ Maps an `AsyncResult<T, E>` to `AsyncResult<T, F>` by applying a function to a c
 
 > **mapErrAsync**\<`F`\>(`f`): `AsyncResult`\<`T`, `F`\>
 
-Defined in: [async-result.ts:95](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L95)
+Defined in: [types/async-result.ts:88](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L88)
 
-Async version of `mapErr`. Maps an `AsyncResult<T, E>` to `AsyncResult<T, F>` by applying an async function to a contained `Err` value, leaving an `Ok` value untouched.
+Async version of `mapErr`.
 
 #### Type Parameters
 
@@ -496,11 +628,11 @@ Async version of `mapErr`. Maps an `AsyncResult<T, E>` to `AsyncResult<T, F>` by
 
 > **mapOr**\<`U`\>(`fallback`, `f`): `Promise`\<`U`\>
 
-Defined in: [async-result.ts:72](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L72)
+Defined in: [types/async-result.ts:65](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L65)
 
-Returns the fallback on `Err`, or calls `f` with the `Ok` value.
+Calls `f` with the `Ok` value, or returns `fallback` on `Err`.
 
-JavaScript evaluates the fallback before the call. Use `mapOrElse` to compute it only on `Err`.
+Use `mapOrElse` to compute the fallback only on `Err`.
 
 #### Type Parameters
 
@@ -528,9 +660,9 @@ JavaScript evaluates the fallback before the call. Use `mapOrElse` to compute it
 
 > **mapOrElse**\<`U`\>(`fallbackFn`, `f`): `Promise`\<`U`\>
 
-Defined in: [async-result.ts:77](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L77)
+Defined in: [types/async-result.ts:70](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L70)
 
-Maps an `AsyncResult<T, E>` to `U` by applying fallback function `fallbackFn` to a contained `Err` value, or function `f` to a contained `Ok` value.
+Calls `f` with the `Ok` value, or `fallbackFn` with the error.
 
 #### Type Parameters
 
@@ -558,9 +690,9 @@ Maps an `AsyncResult<T, E>` to `U` by applying fallback function `fallbackFn` to
 
 > **mapOrElseAsync**\<`U`\>(`fallbackFn`, `f`): `Promise`\<`U`\>
 
-Defined in: [async-result.ts:82](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L82)
+Defined in: [types/async-result.ts:75](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L75)
 
-Async version of `mapOrElse`. Maps an `AsyncResult<T, E>` to `Promise<U>` by applying async fallback function `fallbackFn` to a contained `Err` value, or async function `f` to a contained `Ok` value.
+Async version of `mapOrElse`.
 
 #### Type Parameters
 
@@ -588,9 +720,9 @@ Async version of `mapOrElse`. Maps an `AsyncResult<T, E>` to `Promise<U>` by app
 
 > **match**\<`U`\>(`handlers`): `Promise`\<`U`\>
 
-Defined in: [async-result.ts:233](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L233)
+Defined in: [types/async-result.ts:253](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L253)
 
-Matches the `Result` with two functions, one for each variant.
+Calls the handler for the current variant.
 
 #### Type Parameters
 
@@ -620,11 +752,9 @@ Matches the `Result` with two functions, one for each variant.
 
 > **ok**(): [`AsyncOption`](AsyncOption.md)\<`T`\>
 
-Defined in: [async-result.ts:48](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L48)
+Defined in: [types/async-result.ts:43](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L43)
 
-Converts from `AsyncResult<T, E>` to `AsyncOption<T>`.
-
-Returns `Some` for `Ok` and `None` for `Err`.
+Converts `Ok(value)` to `Some(value)` and `Err` to `None`.
 
 #### Returns
 
@@ -634,31 +764,115 @@ Returns `Some` for `Ok` and `None` for `Err`.
 
 ### or()
 
+#### Call Signature
+
 > **or**\<`T2`, `F`\>(`res`): `AsyncResult`\<`T` \| `T2`, `F`\>
 
-Defined in: [async-result.ts:181](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L181)
+Defined in: [types/async-result.ts:196](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L196)
 
-Returns `res` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+Returns the result if it is `Ok`, otherwise `res`.
 
-JavaScript evaluates the operand before the call. Use `orElse` to compute it only on `Err`.
+Use `orElse` to compute `res` only on `Err`.
 
-#### Type Parameters
+##### Type Parameters
 
-##### T2
+###### T2
 
 `T2`
 
-##### F
+###### F
 
 `F`
 
-#### Parameters
+##### Parameters
 
-##### res
+###### res
+
+[`Result`](../type-aliases/Result.md)\<`T2`, `F`\>
+
+##### Returns
+
+`AsyncResult`\<`T` \| `T2`, `F`\>
+
+#### Call Signature
+
+> **or**\<`T2`, `F`\>(`res`): `AsyncResult`\<`T` \| `T2`, `F`\>
+
+Defined in: [types/async-result.ts:197](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L197)
+
+##### Type Parameters
+
+###### T2
+
+`T2`
+
+###### F
+
+`F`
+
+##### Parameters
+
+###### res
+
+`PromiseLike`\<[`Result`](../type-aliases/Result.md)\<`T2`, `F`\>\>
+
+##### Returns
+
+`AsyncResult`\<`T` \| `T2`, `F`\>
+
+#### Call Signature
+
+> **or**\<`Self`, `Other`\>(`this`, `res`): `OrResult`\<`Self`, `Other`\>
+
+Defined in: [types/async-result.ts:198](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L198)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `ResultOperand`
+
+###### Other
+
+`Other` *extends* `ResultOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### res
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`OrResult`\<`Self`, `Other`\>
+
+#### Call Signature
+
+> **or**\<`T2`, `F`\>(`res`): `AsyncResult`\<`T` \| `T2`, `F`\>
+
+Defined in: [types/async-result.ts:202](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L202)
+
+##### Type Parameters
+
+###### T2
+
+`T2`
+
+###### F
+
+`F`
+
+##### Parameters
+
+###### res
 
 [`Result`](../type-aliases/Result.md)\<`T2`, `F`\> \| `PromiseLike`\<[`Result`](../type-aliases/Result.md)\<`T2`, `F`\>\>
 
-#### Returns
+##### Returns
 
 `AsyncResult`\<`T` \| `T2`, `F`\>
 
@@ -668,9 +882,9 @@ JavaScript evaluates the operand before the call. Use `orElse` to compute it onl
 
 > **orElse**\<`T2`, `F`\>(`f`): `AsyncResult`\<`T` \| `T2`, `F`\>
 
-Defined in: [async-result.ts:188](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L188)
+Defined in: [types/async-result.ts:209](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L209)
 
-Calls `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+Returns the result if it is `Ok`, otherwise calls `f` with the error.
 
 #### Type Parameters
 
@@ -698,9 +912,9 @@ Calls `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
 
 > **orElseAsync**\<`T2`, `F`\>(`f`): `AsyncResult`\<`T` \| `T2`, `F`\>
 
-Defined in: [async-result.ts:193](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L193)
+Defined in: [types/async-result.ts:214](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L214)
 
-Async version of `orElse`. Calls an async `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+Async version of `orElse`.
 
 #### Type Parameters
 
@@ -728,10 +942,10 @@ Async version of `orElse`. Calls an async `f` if the result is `Err`, otherwise 
 
 > **toString**(): `Promise`\<`string`\>
 
-Defined in: [async-result.ts:21](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L21)
+Defined in: [types/async-result.ts:18](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L18)
 
-Resolves to the contained result's string representation.
-Call with `await result.toString()`; implicit string conversion does not await it.
+Returns the result's string form. Implicit conversion does not await it, so
+call `await result.toString()`.
 
 #### Returns
 
@@ -743,12 +957,10 @@ Call with `await result.toString()`; implicit string conversion does not await i
 
 > **transpose**\<`T`, `E`\>(`this`): [`AsyncOption`](AsyncOption.md)\<[`Result`](../type-aliases/Result.md)\<`T`, `E`\>\>
 
-Defined in: [async-result.ts:228](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L228)
+Defined in: [types/async-result.ts:248](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L248)
 
-Transposes an `AsyncResult` of an `Option` into an `AsyncOption` of a `Result`.
-
-**Async note:** If the inner value is not an `Option`, this produces a rejected `Promise`
-with `TransposeError` rather than a synchronous throw.
+Converts `Ok(Some(value))` to `Some(Ok(value))`, `Ok(None)` to `None`,
+and `Err(error)` to `Some(Err(error))`.
 
 #### Type Parameters
 
@@ -770,15 +982,19 @@ with `TransposeError` rather than a synchronous throw.
 
 [`AsyncOption`](AsyncOption.md)\<[`Result`](../type-aliases/Result.md)\<`T`, `E`\>\>
 
+#### Throws
+
+`TransposeError` if an `Ok` value is not an `Option`.
+
 ***
 
 ### unwrap()
 
 > **unwrap**(): `Promise`\<`T`\>
 
-Defined in: [async-result.ts:139](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L139)
+Defined in: [types/async-result.ts:148](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L148)
 
-Returns the contained `Ok` value.
+Returns the `Ok` value.
 
 #### Returns
 
@@ -786,7 +1002,7 @@ Returns the contained `Ok` value.
 
 #### Throws
 
-Rejects with `PanicError` if the value is an `Err`, with a panic message provided by the `Err`'s value.
+`PanicError` with the error value on `Err`.
 
 ***
 
@@ -794,9 +1010,9 @@ Rejects with `PanicError` if the value is an `Err`, with a panic message provide
 
 > **unwrapErr**(): `Promise`\<`E`\>
 
-Defined in: [async-result.ts:153](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L153)
+Defined in: [types/async-result.ts:162](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L162)
 
-Returns the contained `Err` value.
+Returns the error.
 
 #### Returns
 
@@ -804,7 +1020,7 @@ Returns the contained `Err` value.
 
 #### Throws
 
-Rejects with `PanicError` if the value is an `Ok`, with a custom panic message provided by the `Ok`'s value.
+`PanicError` with the success value on `Ok`.
 
 ***
 
@@ -812,11 +1028,11 @@ Rejects with `PanicError` if the value is an `Ok`, with a custom panic message p
 
 > **unwrapOr**\<`T2`\>(`fallback`): `Promise`\<`T` \| `T2`\>
 
-Defined in: [async-result.ts:202](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L202)
+Defined in: [types/async-result.ts:223](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L223)
 
-Returns the contained `Ok` value or a provided default.
+Returns the `Ok` value, or `fallback` on `Err`.
 
-JavaScript evaluates the fallback before the call. Use `unwrapOrElse` to compute it only on `Err`.
+Use `unwrapOrElse` to compute the fallback only on `Err`.
 
 #### Type Parameters
 
@@ -840,9 +1056,9 @@ JavaScript evaluates the fallback before the call. Use `unwrapOrElse` to compute
 
 > **unwrapOrElse**\<`T2`\>(`f`): `Promise`\<`T` \| `T2`\>
 
-Defined in: [async-result.ts:207](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L207)
+Defined in: [types/async-result.ts:228](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L228)
 
-Returns the contained `Ok` value, or calls `f` with the error.
+Returns the `Ok` value, or calls `f` with the error.
 
 #### Type Parameters
 
@@ -866,9 +1082,9 @@ Returns the contained `Ok` value, or calls `f` with the error.
 
 > **unwrapOrElseAsync**\<`T2`\>(`f`): `Promise`\<`T` \| `T2`\>
 
-Defined in: [async-result.ts:212](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/async-result.ts#L212)
+Defined in: [types/async-result.ts:233](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/async-result.ts#L233)
 
-Returns the `Ok` value, or awaits `f` with the error.
+Async version of `unwrapOrElse`.
 
 #### Type Parameters
 

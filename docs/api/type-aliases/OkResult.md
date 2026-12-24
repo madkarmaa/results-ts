@@ -8,15 +8,9 @@
 
 > **OkResult**\<`T`, `E`\> = [`ResultMethods`](../interfaces/ResultMethods.md)\<`T`, `E`\> & `object`
 
-Defined in: [result.ts:26](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L26)
+Defined in: [types/result.ts:9](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L9)
 
-Represents a successful `Result` containing a value of type `T`.
-
-## Type Declaration
-
-### \_isOk
-
-> `readonly` **\_isOk**: `true`
+A successful `Result`.
 
 ## Type Parameters
 
@@ -27,3 +21,9 @@ Represents a successful `Result` containing a value of type `T`.
 ### E
 
 `E`
+
+## Type Declaration
+
+### \_isOk
+
+> `readonly` **\_isOk**: `true`

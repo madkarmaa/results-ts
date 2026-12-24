@@ -14,11 +14,17 @@
 ## Type Aliases
 
 - [ErrResult](type-aliases/ErrResult.md)
+- [Matched](type-aliases/Matched.md)
 - [NoneOption](type-aliases/NoneOption.md)
 - [OkResult](type-aliases/OkResult.md)
 - [Option](type-aliases/Option.md)
 - [Result](type-aliases/Result.md)
 - [SomeOption](type-aliases/SomeOption.md)
+
+## Variables
+
+- [Option](variables/Option.md)
+- [Result](variables/Result.md)
 
 ## Functions
 

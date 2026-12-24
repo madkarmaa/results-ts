@@ -8,9 +8,9 @@
 
 > **Ok**\<`T`\>(`value`): [`Result`](../type-aliases/Result.md)\<`T`, `never`\>
 
-Defined in: [result.ts:705](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L705)
+Defined in: [result.ts:238](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/result.ts#L238)
 
-Contains the success value.
+Creates a successful `Result`.
 
 ## Type Parameters
 
@@ -24,10 +24,6 @@ Contains the success value.
 
 `T`
 
-The value to wrap in a successful result.
-
 ## Returns
 
 [`Result`](../type-aliases/Result.md)\<`T`, `never`\>
-
-A `Result` representing a successful outcome.

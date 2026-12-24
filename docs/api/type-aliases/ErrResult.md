@@ -8,15 +8,9 @@
 
 > **ErrResult**\<`T`, `E`\> = [`ResultMethods`](../interfaces/ResultMethods.md)\<`T`, `E`\> & `object`
 
-Defined in: [result.ts:33](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L33)
+Defined in: [types/result.ts:16](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L16)
 
-Represents a failed `Result` containing an error of type `E`.
-
-## Type Declaration
-
-### \_isOk
-
-> `readonly` **\_isOk**: `false`
+A failed `Result`.
 
 ## Type Parameters
 
@@ -27,3 +21,9 @@ Represents a failed `Result` containing an error of type `E`.
 ### E
 
 `E`
+
+## Type Declaration
+
+### \_isOk
+
+> `readonly` **\_isOk**: `false`

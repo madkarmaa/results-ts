@@ -8,9 +8,9 @@
 
 > **None**\<`T`\>(): [`Option`](../type-aliases/Option.md)\<`T`\>
 
-Defined in: [option.ts:895](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L895)
+Defined in: [option.ts:279](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/option.ts#L279)
 
-No value.
+Creates an `Option` without a value.
 
 ## Type Parameters
 
@@ -21,5 +21,3 @@ No value.
 ## Returns
 
 [`Option`](../type-aliases/Option.md)\<`T`\>
-
-An `Option` representing the absence of a value.

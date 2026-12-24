@@ -8,18 +8,18 @@
 
 > **SomeOption**\<`T`\> = [`OptionMethods`](../interfaces/OptionMethods.md)\<`T`\> & `object`
 
-Defined in: [option.ts:22](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L22)
+Defined in: [types/option.ts:16](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L16)
 
-Represents some value of type `T`.
-
-## Type Declaration
-
-### \_isSome
-
-> `readonly` **\_isSome**: `true`
+An `Option` with a value.
 
 ## Type Parameters
 
 ### T
 
 `T`
+
+## Type Declaration
+
+### \_isSome
+
+> `readonly` **\_isSome**: `true`

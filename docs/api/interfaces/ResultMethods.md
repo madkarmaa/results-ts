@@ -6,7 +6,7 @@
 
 # Interface: ResultMethods\<T, E\>
 
-Defined in: [result.ts:51](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L51)
+Defined in: [types/result.ts:20](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L20)
 
 ## Type Parameters
 
@@ -20,17 +20,31 @@ Defined in: [result.ts:51](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 ## Methods
 
+### \[iterator\]()
+
+> **\[iterator\]**(): `IterableIterator`\<`T`\>
+
+Defined in: [types/result.ts:123](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L123)
+
+Same as `iter`, for `for...of` and spread.
+
+#### Returns
+
+`IterableIterator`\<`T`\>
+
+***
+
 ### and()
 
 #### Call Signature
 
 > **and**\<`U`, `E2`\>(`res`): [`Result`](../type-aliases/Result.md)\<`U`, `E` \| `E2`\>
 
-Defined in: [result.ts:194](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L194)
+Defined in: [types/result.ts:170](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L170)
 
-Returns `res` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+Returns `res` if the result is `Ok`, otherwise the original `Err`.
 
-JavaScript evaluates the operand before the call. Use `andThen` to compute it only on `Ok`.
+Use `andThen` to compute `res` only on `Ok`.
 
 ##### Type Parameters
 
@@ -56,7 +70,7 @@ JavaScript evaluates the operand before the call. Use `andThen` to compute it on
 
 > **and**\<`U`, `E2`\>(`res`): [`AsyncResult`](AsyncResult.md)\<`U`, `E` \| `E2`\>
 
-Defined in: [result.ts:195](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L195)
+Defined in: [types/result.ts:171](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L171)
 
 ##### Type Parameters
 
@@ -80,9 +94,39 @@ Defined in: [result.ts:195](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 #### Call Signature
 
+> **and**\<`Self`, `Other`\>(`this`, `res`): `AndResult`\<`Self`, `Other`\>
+
+Defined in: [types/result.ts:172](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L172)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `ResultOperand`
+
+###### Other
+
+`Other` *extends* `ResultOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### res
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`AndResult`\<`Self`, `Other`\>
+
+#### Call Signature
+
 > **and**\<`U`, `E2`\>(`res`): [`Result`](../type-aliases/Result.md)\<`U`, `E` \| `E2`\> \| [`AsyncResult`](AsyncResult.md)\<`U`, `E` \| `E2`\>
 
-Defined in: [result.ts:196](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L196)
+Defined in: [types/result.ts:176](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L176)
 
 ##### Type Parameters
 
@@ -110,9 +154,9 @@ Defined in: [result.ts:196](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 > **andThen**\<`U`, `F`\>(`f`): [`Result`](../type-aliases/Result.md)\<`U`, `E` \| `F`\>
 
-Defined in: [result.ts:203](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L203)
+Defined in: [types/result.ts:183](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L183)
 
-Calls `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+Calls `f` with the `Ok` value, or returns the original `Err`.
 
 #### Type Parameters
 
@@ -140,9 +184,9 @@ Calls `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
 
 > **andThenAsync**\<`U`, `F`\>(`f`): [`AsyncResult`](AsyncResult.md)\<`U`, `E` \| `F`\>
 
-Defined in: [result.ts:208](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L208)
+Defined in: [types/result.ts:188](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L188)
 
-Async version of `andThen`. Calls an async `f` if the result is `Ok`, otherwise returns the `Err` value of `self`.
+Async version of `andThen`.
 
 #### Type Parameters
 
@@ -166,15 +210,54 @@ Async version of `andThen`. Calls an async `f` if the result is `Ok`, otherwise 
 
 ***
 
+### eq()
+
+> **eq**\<`T2`, `E2`\>(`other`, `okEq?`, `errEq?`): `boolean`
+
+Defined in: [types/result.ts:131](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L131)
+
+Returns `true` if both results are `Ok` with equal values, or both are `Err` with equal errors.
+
+Nested options and results use their own `eq`. Other payloads use `===`.
+Pass `okEq` or `errEq` to compare them another way.
+
+#### Type Parameters
+
+##### T2
+
+`T2`
+
+##### E2
+
+`E2`
+
+#### Parameters
+
+##### other
+
+[`Result`](../type-aliases/Result.md)\<`T2`, `E2`\>
+
+##### okEq?
+
+(`a`, `b`) => `boolean`
+
+##### errEq?
+
+(`a`, `b`) => `boolean`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### err()
 
 > **err**(): [`Option`](../type-aliases/Option.md)\<`E`\>
 
-Defined in: [result.ts:88](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L88)
+Defined in: [types/result.ts:53](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L53)
 
-Converts from `Result<T, E>` to `Option<E>`.
-
-Returns `Some` for `Err` and `None` for `Ok`.
+Converts `Err(error)` to `Some(error)` and `Ok` to `None`.
 
 #### Returns
 
@@ -186,9 +269,9 @@ Returns `Some` for `Err` and `None` for `Ok`.
 
 > **expect**(`msg`): `T`
 
-Defined in: [result.ts:166](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L166)
+Defined in: [types/result.ts:142](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L142)
 
-Returns the contained `Ok` value.
+Returns the `Ok` value.
 
 #### Parameters
 
@@ -210,9 +293,9 @@ Returns the contained `Ok` value.
 
 > **expectErr**(`msg`): `E`
 
-Defined in: [result.ts:180](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L180)
+Defined in: [types/result.ts:156](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L156)
 
-Returns the contained `Err` value.
+Returns the error.
 
 #### Parameters
 
@@ -234,9 +317,9 @@ Returns the contained `Err` value.
 
 > **flatten**\<`U`, `F`\>(`this`): [`Result`](../type-aliases/Result.md)\<`U`, `E` \| `F`\>
 
-Defined in: [result.ts:257](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L257)
+Defined in: [types/result.ts:241](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L241)
 
-Unwraps one nested `Result`. The return type includes both error types.
+Removes one level of nesting. The error type includes both error types.
 
 #### Type Parameters
 
@@ -268,11 +351,9 @@ Unwraps one nested `Result`. The return type includes both error types.
 
 > **inspect**(`f`): [`Result`](../type-aliases/Result.md)\<`T`, `E`\>
 
-Defined in: [result.ts:135](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L135)
+Defined in: [types/result.ts:98](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L98)
 
-Calls a function with a reference to the contained value if `Ok`.
-
-Returns the original result.
+Calls `f` with the `Ok` value and returns the original result.
 
 #### Parameters
 
@@ -290,9 +371,9 @@ Returns the original result.
 
 > **inspectAsync**(`f`): [`AsyncResult`](AsyncResult.md)\<`T`, `E`\>
 
-Defined in: [result.ts:140](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L140)
+Defined in: [types/result.ts:103](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L103)
 
-Async version of `inspect`. Calls an async function with a reference to the contained value if `Ok`, then returns the original result.
+Async version of `inspect`.
 
 #### Parameters
 
@@ -310,11 +391,9 @@ Async version of `inspect`. Calls an async function with a reference to the cont
 
 > **inspectErr**(`f`): [`Result`](../type-aliases/Result.md)\<`T`, `E`\>
 
-Defined in: [result.ts:147](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L147)
+Defined in: [types/result.ts:108](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L108)
 
-Calls a function with a reference to the contained value if `Err`.
-
-Returns the original result.
+Calls `f` with the error and returns the original result.
 
 #### Parameters
 
@@ -332,9 +411,9 @@ Returns the original result.
 
 > **inspectErrAsync**(`f`): [`AsyncResult`](AsyncResult.md)\<`T`, `E`\>
 
-Defined in: [result.ts:152](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L152)
+Defined in: [types/result.ts:113](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L113)
 
-Async version of `inspectErr`. Calls an async function with a reference to the contained value if `Err`, then returns the original result.
+Async version of `inspectErr`.
 
 #### Parameters
 
@@ -352,7 +431,7 @@ Async version of `inspectErr`. Calls an async function with a reference to the c
 
 > **isErr**(): `this is ErrResult<never, E>`
 
-Defined in: [result.ts:68](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L68)
+Defined in: [types/result.ts:37](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L37)
 
 Returns `true` if the result is `Err`.
 
@@ -368,9 +447,9 @@ Returns `true` if the result is `Err`.
 
 > **isErrAnd**\<`F`\>(`f`): `this is ErrResult<T, F>`
 
-Defined in: [result.ts:73](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L73)
+Defined in: [types/result.ts:42](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L42)
 
-Returns `true` if the result is `Err` and its value matches the predicate.
+Returns `true` if the result is `Err` and `f` returns `true` for its error.
 
 ##### Type Parameters
 
@@ -390,9 +469,9 @@ Returns `true` if the result is `Err` and its value matches the predicate.
 
 #### Call Signature
 
-> **isErrAnd**(`f`): `this is ErrResult<T, E>`
+> **isErrAnd**(`f`): `this is ResultMethods<T, E> & { _isOk: false } & Matched`
 
-Defined in: [result.ts:74](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L74)
+Defined in: [types/result.ts:43](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L43)
 
 ##### Parameters
 
@@ -402,7 +481,7 @@ Defined in: [result.ts:74](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 ##### Returns
 
-`this is ErrResult<T, E>`
+`this is ResultMethods<T, E> & { _isOk: false } & Matched`
 
 ***
 
@@ -410,7 +489,7 @@ Defined in: [result.ts:74](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 > **isOk**(): `this is OkResult<T, never>`
 
-Defined in: [result.ts:57](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L57)
+Defined in: [types/result.ts:26](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L26)
 
 Returns `true` if the result is `Ok`.
 
@@ -426,9 +505,9 @@ Returns `true` if the result is `Ok`.
 
 > **isOkAnd**\<`U`\>(`f`): `this is OkResult<U, E>`
 
-Defined in: [result.ts:62](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L62)
+Defined in: [types/result.ts:31](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L31)
 
-Returns `true` if the result is `Ok` and its value matches the predicate.
+Returns `true` if the result is `Ok` and `f` returns `true` for its value.
 
 ##### Type Parameters
 
@@ -448,9 +527,9 @@ Returns `true` if the result is `Ok` and its value matches the predicate.
 
 #### Call Signature
 
-> **isOkAnd**(`f`): `this is OkResult<T, E>`
+> **isOkAnd**(`f`): `this is ResultMethods<T, E> & { _isOk: true } & Matched`
 
-Defined in: [result.ts:63](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L63)
+Defined in: [types/result.ts:32](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L32)
 
 ##### Parameters
 
@@ -460,23 +539,21 @@ Defined in: [result.ts:63](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 ##### Returns
 
-`this is OkResult<T, E>`
+`this is ResultMethods<T, E> & { _isOk: true } & Matched`
 
 ***
 
 ### iter()
 
-> **iter**(): `Iterable`\<`T`\>
+> **iter**(): `IterableIterator`\<`T`\>
 
-Defined in: [result.ts:159](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L159)
+Defined in: [types/result.ts:118](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L118)
 
-Returns an iterator over the contained value, or an empty iterator if absent.
-
-The iterator yields one value if the result is `Ok`, otherwise none.
+Returns an iterator that yields the `Ok` value once, or nothing for `Err`.
 
 #### Returns
 
-`Iterable`\<`T`\>
+`IterableIterator`\<`T`\>
 
 ***
 
@@ -484,9 +561,9 @@ The iterator yields one value if the result is `Ok`, otherwise none.
 
 > **map**\<`U`\>(`f`): [`Result`](../type-aliases/Result.md)\<`U`, `E`\>
 
-Defined in: [result.ts:93](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L93)
+Defined in: [types/result.ts:58](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L58)
 
-Maps a `Result<T, E>` to `Result<U, E>` by applying a function to a contained `Ok` value, leaving an `Err` value untouched.
+Applies `f` to the `Ok` value.
 
 #### Type Parameters
 
@@ -510,9 +587,9 @@ Maps a `Result<T, E>` to `Result<U, E>` by applying a function to a contained `O
 
 > **mapAsync**\<`U`\>(`f`): [`AsyncResult`](AsyncResult.md)\<`U`, `E`\>
 
-Defined in: [result.ts:98](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L98)
+Defined in: [types/result.ts:63](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L63)
 
-Async version of `map`. Maps a `Result<T, E>` to `AsyncResult<U, E>` by applying an async function to a contained `Ok` value, leaving an `Err` value untouched.
+Async version of `map`.
 
 #### Type Parameters
 
@@ -536,9 +613,9 @@ Async version of `map`. Maps a `Result<T, E>` to `AsyncResult<U, E>` by applying
 
 > **mapErr**\<`F`\>(`f`): [`Result`](../type-aliases/Result.md)\<`T`, `F`\>
 
-Defined in: [result.ts:123](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L123)
+Defined in: [types/result.ts:88](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L88)
 
-Maps a `Result<T, E>` to `Result<T, F>` by applying a function to a contained `Err` value, leaving an `Ok` value untouched.
+Applies `f` to the error.
 
 #### Type Parameters
 
@@ -562,9 +639,9 @@ Maps a `Result<T, E>` to `Result<T, F>` by applying a function to a contained `E
 
 > **mapErrAsync**\<`F`\>(`f`): [`AsyncResult`](AsyncResult.md)\<`T`, `F`\>
 
-Defined in: [result.ts:128](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L128)
+Defined in: [types/result.ts:93](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L93)
 
-Async version of `mapErr`. Maps a `Result<T, E>` to `AsyncResult<T, F>` by applying an async function to a contained `Err` value, leaving an `Ok` value untouched.
+Async version of `mapErr`.
 
 #### Type Parameters
 
@@ -588,11 +665,11 @@ Async version of `mapErr`. Maps a `Result<T, E>` to `AsyncResult<T, F>` by apply
 
 > **mapOr**\<`U`\>(`fallback`, `f`): `U`
 
-Defined in: [result.ts:105](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L105)
+Defined in: [types/result.ts:70](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L70)
 
-Returns the fallback on `Err`, or calls `f` with the `Ok` value.
+Calls `f` with the `Ok` value, or returns `fallback` on `Err`.
 
-JavaScript evaluates the fallback before the call. Use `mapOrElse` to compute it only on `Err`.
+Use `mapOrElse` to compute the fallback only on `Err`.
 
 #### Type Parameters
 
@@ -620,9 +697,9 @@ JavaScript evaluates the fallback before the call. Use `mapOrElse` to compute it
 
 > **mapOrElse**\<`U`\>(`fallbackFn`, `f`): `U`
 
-Defined in: [result.ts:110](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L110)
+Defined in: [types/result.ts:75](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L75)
 
-Maps a `Result<T, E>` to `U` by applying fallback function `fallbackFn` to a contained `Err` value, or function `f` to a contained `Ok` value.
+Calls `f` with the `Ok` value, or `fallbackFn` with the error.
 
 #### Type Parameters
 
@@ -650,9 +727,9 @@ Maps a `Result<T, E>` to `U` by applying fallback function `fallbackFn` to a con
 
 > **mapOrElseAsync**\<`U`\>(`fallbackFn`, `f`): `Promise`\<`U`\>
 
-Defined in: [result.ts:115](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L115)
+Defined in: [types/result.ts:80](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L80)
 
-Async version of `mapOrElse`. Maps a `Result<T, E>` to `Promise<U>` by applying async fallback function `fallbackFn` to a contained `Err` value, or async function `f` to a contained `Ok` value.
+Async version of `mapOrElse`.
 
 #### Type Parameters
 
@@ -680,9 +757,9 @@ Async version of `mapOrElse`. Maps a `Result<T, E>` to `Promise<U>` by applying 
 
 > **match**\<`U`\>(`handlers`): `U`
 
-Defined in: [result.ts:272](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L272)
+Defined in: [types/result.ts:254](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L254)
 
-Matches the `Result` with two functions, one for each variant.
+Calls the handler for the current variant.
 
 #### Type Parameters
 
@@ -712,11 +789,9 @@ Matches the `Result` with two functions, one for each variant.
 
 > **ok**(): [`Option`](../type-aliases/Option.md)\<`T`\>
 
-Defined in: [result.ts:81](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L81)
+Defined in: [types/result.ts:48](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L48)
 
-Converts from `Result<T, E>` to `Option<T>`.
-
-Returns `Some` for `Ok` and `None` for `Err`.
+Converts `Ok(value)` to `Some(value)` and `Err` to `None`.
 
 #### Returns
 
@@ -730,11 +805,11 @@ Returns `Some` for `Ok` and `None` for `Err`.
 
 > **or**\<`T2`, `F`\>(`res`): [`Result`](../type-aliases/Result.md)\<`T` \| `T2`, `F`\>
 
-Defined in: [result.ts:217](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L217)
+Defined in: [types/result.ts:197](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L197)
 
-Returns `res` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+Returns the result if it is `Ok`, otherwise `res`.
 
-JavaScript evaluates the operand before the call. Use `orElse` to compute it only on `Err`.
+Use `orElse` to compute `res` only on `Err`.
 
 ##### Type Parameters
 
@@ -760,7 +835,7 @@ JavaScript evaluates the operand before the call. Use `orElse` to compute it onl
 
 > **or**\<`T2`, `F`\>(`res`): [`AsyncResult`](AsyncResult.md)\<`T` \| `T2`, `F`\>
 
-Defined in: [result.ts:218](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L218)
+Defined in: [types/result.ts:198](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L198)
 
 ##### Type Parameters
 
@@ -784,9 +859,39 @@ Defined in: [result.ts:218](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 #### Call Signature
 
+> **or**\<`Self`, `Other`\>(`this`, `res`): `OrResult`\<`Self`, `Other`\>
+
+Defined in: [types/result.ts:199](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L199)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `ResultOperand`
+
+###### Other
+
+`Other` *extends* `ResultOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### res
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`OrResult`\<`Self`, `Other`\>
+
+#### Call Signature
+
 > **or**\<`T2`, `F`\>(`res`): [`Result`](../type-aliases/Result.md)\<`T` \| `T2`, `F`\> \| [`AsyncResult`](AsyncResult.md)\<`T` \| `T2`, `F`\>
 
-Defined in: [result.ts:219](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L219)
+Defined in: [types/result.ts:203](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L203)
 
 ##### Type Parameters
 
@@ -814,9 +919,9 @@ Defined in: [result.ts:219](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 > **orElse**\<`T2`, `F`\>(`f`): [`Result`](../type-aliases/Result.md)\<`T` \| `T2`, `F`\>
 
-Defined in: [result.ts:226](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L226)
+Defined in: [types/result.ts:210](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L210)
 
-Calls `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+Returns the result if it is `Ok`, otherwise calls `f` with the error.
 
 #### Type Parameters
 
@@ -844,9 +949,9 @@ Calls `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
 
 > **orElseAsync**\<`T2`, `F`\>(`f`): [`AsyncResult`](AsyncResult.md)\<`T` \| `T2`, `F`\>
 
-Defined in: [result.ts:231](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L231)
+Defined in: [types/result.ts:215](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L215)
 
-Async version of `orElse`. Calls an async `f` if the result is `Err`, otherwise returns the `Ok` value of `self`.
+Async version of `orElse`.
 
 #### Type Parameters
 
@@ -874,7 +979,7 @@ Async version of `orElse`. Calls an async `f` if the result is `Err`, otherwise 
 
 > **toString**(): `string`
 
-Defined in: [result.ts:52](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L52)
+Defined in: [types/result.ts:21](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L21)
 
 #### Returns
 
@@ -886,11 +991,9 @@ Defined in: [result.ts:52](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 > **transpose**\<`T`, `E`\>(`this`): [`Option`](../type-aliases/Option.md)\<[`Result`](../type-aliases/Result.md)\<`T`, `E`\>\>
 
-Defined in: [result.ts:267](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L267)
+Defined in: [types/result.ts:249](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L249)
 
-Transposes a `Result` of an `Option` into an `Option` of a `Result`.
-
-Converts `Ok(None)` to `None`, `Ok(Some(value))` to `Some(Ok(value))`,
+Converts `Ok(Some(value))` to `Some(Ok(value))`, `Ok(None)` to `None`,
 and `Err(error)` to `Some(Err(error))`.
 
 #### Type Parameters
@@ -923,9 +1026,9 @@ and `Err(error)` to `Some(Err(error))`.
 
 > **unwrap**(): `T`
 
-Defined in: [result.ts:173](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L173)
+Defined in: [types/result.ts:149](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L149)
 
-Returns the contained `Ok` value.
+Returns the `Ok` value.
 
 #### Returns
 
@@ -941,9 +1044,9 @@ Returns the contained `Ok` value.
 
 > **unwrapErr**(): `E`
 
-Defined in: [result.ts:187](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L187)
+Defined in: [types/result.ts:163](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L163)
 
-Returns the contained `Err` value.
+Returns the error.
 
 #### Returns
 
@@ -959,11 +1062,11 @@ Returns the contained `Err` value.
 
 > **unwrapOr**\<`T2`\>(`fallback`): `T` \| `T2`
 
-Defined in: [result.ts:240](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L240)
+Defined in: [types/result.ts:224](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L224)
 
-Returns the contained `Ok` value or a provided default.
+Returns the `Ok` value, or `fallback` on `Err`.
 
-JavaScript evaluates the fallback before the call. Use `unwrapOrElse` to compute it only on `Err`.
+Use `unwrapOrElse` to compute the fallback only on `Err`.
 
 #### Type Parameters
 
@@ -987,9 +1090,9 @@ JavaScript evaluates the fallback before the call. Use `unwrapOrElse` to compute
 
 > **unwrapOrElse**\<`T2`\>(`f`): `T` \| `T2`
 
-Defined in: [result.ts:245](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L245)
+Defined in: [types/result.ts:229](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L229)
 
-Returns the contained `Ok` value, or calls `f` with the error.
+Returns the `Ok` value, or calls `f` with the error.
 
 #### Type Parameters
 
@@ -1013,9 +1116,9 @@ Returns the contained `Ok` value, or calls `f` with the error.
 
 > **unwrapOrElseAsync**\<`T2`\>(`f`): `Promise`\<`T` \| `T2`\>
 
-Defined in: [result.ts:250](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/result.ts#L250)
+Defined in: [types/result.ts:234](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/result.ts#L234)
 
-Returns the `Ok` value, or awaits `f` with the error.
+Async version of `unwrapOrElse`.
 
 #### Type Parameters
 

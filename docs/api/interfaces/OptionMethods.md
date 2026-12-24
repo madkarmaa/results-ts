@@ -6,7 +6,7 @@
 
 # Interface: OptionMethods\<T\>
 
-Defined in: [option.ts:43](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L43)
+Defined in: [types/option.ts:23](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L23)
 
 ## Type Parameters
 
@@ -16,15 +16,29 @@ Defined in: [option.ts:43](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 ## Methods
 
+### \[iterator\]()
+
+> **\[iterator\]**(): `IterableIterator`\<`T`\>
+
+Defined in: [types/option.ts:137](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L137)
+
+Same as `iter`, for `for...of` and spread.
+
+#### Returns
+
+`IterableIterator`\<`T`\>
+
+***
+
 ### and()
 
 #### Call Signature
 
 > **and**\<`U`\>(`optb`): [`Option`](../type-aliases/Option.md)\<`U`\>
 
-Defined in: [option.ts:157](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L157)
+Defined in: [types/option.ts:150](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L150)
 
-Returns `None` if the option is `None`, otherwise returns `optb`.
+Returns `optb` if the option is `Some`, otherwise `None`.
 
 ##### Type Parameters
 
@@ -46,7 +60,7 @@ Returns `None` if the option is `None`, otherwise returns `optb`.
 
 > **and**\<`U`\>(`optb`): [`AsyncOption`](AsyncOption.md)\<`U`\>
 
-Defined in: [option.ts:158](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L158)
+Defined in: [types/option.ts:151](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L151)
 
 ##### Type Parameters
 
@@ -66,9 +80,39 @@ Defined in: [option.ts:158](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 #### Call Signature
 
+> **and**\<`Self`, `Other`\>(`this`, `optb`): `AndOption`\<`Self`, `Other`\>
+
+Defined in: [types/option.ts:152](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L152)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `OptionOperand`
+
+###### Other
+
+`Other` *extends* `OptionOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### optb
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`AndOption`\<`Self`, `Other`\>
+
+#### Call Signature
+
 > **and**\<`U`\>(`optb`): [`Option`](../type-aliases/Option.md)\<`U`\> \| [`AsyncOption`](AsyncOption.md)\<`U`\>
 
-Defined in: [option.ts:159](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L159)
+Defined in: [types/option.ts:156](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L156)
 
 ##### Type Parameters
 
@@ -92,9 +136,9 @@ Defined in: [option.ts:159](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 > **andThen**\<`U`\>(`f`): [`Option`](../type-aliases/Option.md)\<`U`\>
 
-Defined in: [option.ts:166](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L166)
+Defined in: [types/option.ts:163](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L163)
 
-Returns `None` if the option is `None`, otherwise calls `f` with the wrapped value and returns the result.
+Calls `f` with the `Some` value, or returns `None`.
 
 #### Type Parameters
 
@@ -118,9 +162,9 @@ Returns `None` if the option is `None`, otherwise calls `f` with the wrapped val
 
 > **andThenAsync**\<`U`\>(`f`): [`AsyncOption`](AsyncOption.md)\<`U`\>
 
-Defined in: [option.ts:171](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L171)
+Defined in: [types/option.ts:168](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L168)
 
-Async version of `andThen`. Returns `None` if the option is `None`, otherwise calls async `f` with the wrapped value and returns the result.
+Async version of `andThen`.
 
 #### Type Parameters
 
@@ -140,13 +184,46 @@ Async version of `andThen`. Returns `None` if the option is `None`, otherwise ca
 
 ***
 
+### eq()
+
+> **eq**\<`U`\>(`other`, `someEq?`): `boolean`
+
+Defined in: [types/option.ts:145](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L145)
+
+Returns `true` if both options are `None`, or both are `Some` with equal values.
+
+Nested options and results use their own `eq`. Other values use `===`.
+Pass `someEq` to compare the values another way.
+
+#### Type Parameters
+
+##### U
+
+`U`
+
+#### Parameters
+
+##### other
+
+[`Option`](../type-aliases/Option.md)\<`U`\>
+
+##### someEq?
+
+(`a`, `b`) => `boolean`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### expect()
 
 > **expect**(`msg`): `T`
 
-Defined in: [option.ts:72](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L72)
+Defined in: [types/option.ts:52](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L52)
 
-Returns the contained `Some` value.
+Returns the `Some` value.
 
 #### Parameters
 
@@ -168,11 +245,9 @@ Returns the contained `Some` value.
 
 > **filter**(`predicate`): [`Option`](../type-aliases/Option.md)\<`T`\>
 
-Defined in: [option.ts:178](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L178)
+Defined in: [types/option.ts:173](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L173)
 
-Returns `None` if the option is `None`, otherwise calls `predicate` with the wrapped value and returns:
-- `Some(t)` if `predicate` returns `true` (where `t` is the wrapped value), and
-- `None` if `predicate` returns `false`.
+Returns `Some(value)` if `predicate(value)` is `true`, otherwise `None`.
 
 #### Parameters
 
@@ -190,11 +265,9 @@ Returns `None` if the option is `None`, otherwise calls `predicate` with the wra
 
 > **filterAsync**(`predicate`): [`AsyncOption`](AsyncOption.md)\<`T`\>
 
-Defined in: [option.ts:185](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L185)
+Defined in: [types/option.ts:178](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L178)
 
-Async version of `filter`. Returns `None` if the option is `None`, otherwise calls async `predicate` with the wrapped value and returns:
-- `Some(t)` if `predicate` resolves to `true` (where `t` is the wrapped value), and
-- `None` if `predicate` resolves to `false`.
+Async version of `filter`.
 
 #### Parameters
 
@@ -212,9 +285,9 @@ Async version of `filter`. Returns `None` if the option is `None`, otherwise cal
 
 > **flatten**\<`U`\>(`this`): [`Option`](../type-aliases/Option.md)\<`U`\>
 
-Defined in: [option.ts:255](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L255)
+Defined in: [types/option.ts:256](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L256)
 
-Converts from `Option<Option<T>>` to `Option<T>`.
+Removes one level of nesting.
 
 #### Type Parameters
 
@@ -242,9 +315,9 @@ Converts from `Option<Option<T>>` to `Option<T>`.
 
 > **getOrInsert**(`value`): `T`
 
-Defined in: [option.ts:223](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L223)
+Defined in: [types/option.ts:224](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L224)
 
-Inserts `value` into the option if it is `None`, then returns a reference to the contained value.
+Inserts `value` into the option if it is `None`, then returns the contained value.
 
 #### Parameters
 
@@ -262,9 +335,9 @@ Inserts `value` into the option if it is `None`, then returns a reference to the
 
 > **getOrInsertWith**(`f`): `T`
 
-Defined in: [option.ts:228](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L228)
+Defined in: [types/option.ts:229](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L229)
 
-Inserts a value computed from `f` into the option if it is `None`, then returns a reference to the contained value.
+Inserts the result of `f` into the option if it is `None`, then returns the contained value.
 
 #### Parameters
 
@@ -282,9 +355,9 @@ Inserts a value computed from `f` into the option if it is `None`, then returns 
 
 > **getOrInsertWithAsync**(`f`): `Promise`\<`T`\>
 
-Defined in: [option.ts:233](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L233)
+Defined in: [types/option.ts:234](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L234)
 
-Async version of `getOrInsertWith`. Inserts a value computed from async `f` into the option if it is `None`, then returns a reference to the contained value.
+Async version of `getOrInsertWith`.
 
 #### Parameters
 
@@ -302,9 +375,9 @@ Async version of `getOrInsertWith`. Inserts a value computed from async `f` into
 
 > **insert**(`value`): `T`
 
-Defined in: [option.ts:218](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L218)
+Defined in: [types/option.ts:219](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L219)
 
-Inserts `value` into the option, then returns a reference to it.
+Sets the option to `Some(value)` and returns `value`.
 
 #### Parameters
 
@@ -322,7 +395,7 @@ Inserts `value` into the option, then returns a reference to it.
 
 > **inspect**(`f`): [`Option`](../type-aliases/Option.md)\<`T`\>
 
-Defined in: [option.ts:109](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L109)
+Defined in: [types/option.ts:89](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L89)
 
 Calls `f` with the `Some` value and returns the original option.
 
@@ -342,9 +415,9 @@ Calls `f` with the `Some` value and returns the original option.
 
 > **inspectAsync**(`f`): [`AsyncOption`](AsyncOption.md)\<`T`\>
 
-Defined in: [option.ts:114](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L114)
+Defined in: [types/option.ts:94](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L94)
 
-Awaits `f` with the `Some` value and returns the original option.
+Async version of `inspect`.
 
 #### Parameters
 
@@ -362,9 +435,9 @@ Awaits `f` with the `Some` value and returns the original option.
 
 > **isNone**(): `this is NoneOption<T>`
 
-Defined in: [option.ts:60](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L60)
+Defined in: [types/option.ts:40](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L40)
 
-Returns `true` if the option is a `None` value.
+Returns `true` if the option is `None`.
 
 #### Returns
 
@@ -376,9 +449,9 @@ Returns `true` if the option is a `None` value.
 
 > **isNoneOr**(`f`): `boolean`
 
-Defined in: [option.ts:65](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L65)
+Defined in: [types/option.ts:45](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L45)
 
-Returns `true` if the option is a `None` or its value matches the predicate.
+Returns `true` if the option is `None` or `f` returns `true` for its value.
 
 #### Parameters
 
@@ -396,9 +469,9 @@ Returns `true` if the option is a `None` or its value matches the predicate.
 
 > **isSome**(): `this is SomeOption<T>`
 
-Defined in: [option.ts:49](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L49)
+Defined in: [types/option.ts:29](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L29)
 
-Returns `true` if the option is a `Some` value.
+Returns `true` if the option is `Some`.
 
 #### Returns
 
@@ -412,9 +485,9 @@ Returns `true` if the option is a `Some` value.
 
 > **isSomeAnd**\<`U`\>(`f`): `this is SomeOption<U>`
 
-Defined in: [option.ts:54](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L54)
+Defined in: [types/option.ts:34](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L34)
 
-Returns `true` if the option is a `Some` and its value matches the predicate.
+Returns `true` if the option is `Some` and `f` returns `true` for its value.
 
 ##### Type Parameters
 
@@ -434,9 +507,9 @@ Returns `true` if the option is a `Some` and its value matches the predicate.
 
 #### Call Signature
 
-> **isSomeAnd**(`f`): `this is SomeOption<T>`
+> **isSomeAnd**(`f`): `this is OptionMethods<T> & { _isSome: true } & Matched`
 
-Defined in: [option.ts:55](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L55)
+Defined in: [types/option.ts:35](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L35)
 
 ##### Parameters
 
@@ -446,7 +519,7 @@ Defined in: [option.ts:55](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 ##### Returns
 
-`this is SomeOption<T>`
+`this is OptionMethods<T> & { _isSome: true } & Matched`
 
 ***
 
@@ -454,9 +527,9 @@ Defined in: [option.ts:55](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 > **iter**(): `IterableIterator`\<`T`\>
 
-Defined in: [option.ts:152](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L152)
+Defined in: [types/option.ts:132](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L132)
 
-Returns an iterator over the contained value, or an empty iterator if absent.
+Returns an iterator that yields the `Some` value once, or nothing for `None`.
 
 #### Returns
 
@@ -468,9 +541,9 @@ Returns an iterator over the contained value, or an empty iterator if absent.
 
 > **map**\<`U`\>(`f`): [`Option`](../type-aliases/Option.md)\<`U`\>
 
-Defined in: [option.ts:99](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L99)
+Defined in: [types/option.ts:79](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L79)
 
-Maps an `Option<T>` to `Option<U>` by applying a function to a contained value.
+Applies `f` to the `Some` value.
 
 #### Type Parameters
 
@@ -494,9 +567,9 @@ Maps an `Option<T>` to `Option<U>` by applying a function to a contained value.
 
 > **mapAsync**\<`U`\>(`f`): [`AsyncOption`](AsyncOption.md)\<`U`\>
 
-Defined in: [option.ts:104](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L104)
+Defined in: [types/option.ts:84](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L84)
 
-Async version of `map`. Maps an `Option<T>` to `AsyncOption<U>` by applying an async function to a contained value.
+Async version of `map`.
 
 #### Type Parameters
 
@@ -520,9 +593,9 @@ Async version of `map`. Maps an `Option<T>` to `AsyncOption<U>` by applying an a
 
 > **mapOr**\<`U`\>(`defaultVal`, `f`): `U`
 
-Defined in: [option.ts:119](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L119)
+Defined in: [types/option.ts:99](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L99)
 
-Returns the fallback on `None`, or calls `f` with the `Some` value.
+Calls `f` with the `Some` value, or returns `defaultVal` on `None`.
 
 #### Type Parameters
 
@@ -550,9 +623,9 @@ Returns the fallback on `None`, or calls `f` with the `Some` value.
 
 > **mapOrElse**\<`U`\>(`defaultF`, `f`): `U`
 
-Defined in: [option.ts:124](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L124)
+Defined in: [types/option.ts:104](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L104)
 
-Calls `defaultF` on `None`, or calls `f` with the `Some` value.
+Calls `f` with the `Some` value, or calls `defaultF` on `None`.
 
 #### Type Parameters
 
@@ -580,9 +653,9 @@ Calls `defaultF` on `None`, or calls `f` with the `Some` value.
 
 > **mapOrElseAsync**\<`U`\>(`defaultF`, `f`): `Promise`\<`U`\>
 
-Defined in: [option.ts:129](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L129)
+Defined in: [types/option.ts:109](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L109)
 
-Awaits `defaultF` on `None`, or awaits `f` with the `Some` value.
+Async version of `mapOrElse`.
 
 #### Type Parameters
 
@@ -610,9 +683,9 @@ Awaits `defaultF` on `None`, or awaits `f` with the `Some` value.
 
 > **match**\<`U`\>(`handlers`): `U`
 
-Defined in: [option.ts:288](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L288)
+Defined in: [types/option.ts:287](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L287)
 
-Matches the `Option` with two functions, one for each variant.
+Calls the handler for the current variant.
 
 #### Type Parameters
 
@@ -642,9 +715,9 @@ Matches the `Option` with two functions, one for each variant.
 
 > **okOr**\<`E`\>(`err`): [`Result`](../type-aliases/Result.md)\<`T`, `E`\>
 
-Defined in: [option.ts:137](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L137)
+Defined in: [types/option.ts:117](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L117)
 
-Transforms the `Option<T>` into a `Result<T, E>`, mapping `Some(v)` to `Ok(v)` and `None` to `Err(err)`.
+Converts `Some(value)` to `Ok(value)` and `None` to `Err(err)`.
 
 #### Type Parameters
 
@@ -668,9 +741,9 @@ Transforms the `Option<T>` into a `Result<T, E>`, mapping `Some(v)` to `Ok(v)` a
 
 > **okOrElse**\<`E`\>(`errF`): [`Result`](../type-aliases/Result.md)\<`T`, `E`\>
 
-Defined in: [option.ts:142](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L142)
+Defined in: [types/option.ts:122](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L122)
 
-Transforms the `Option<T>` into a `Result<T, E>`, mapping `Some(v)` to `Ok(v)` and `None` to `Err(err())`.
+Converts `Some(value)` to `Ok(value)` and `None` to `Err(errF())`.
 
 #### Type Parameters
 
@@ -694,9 +767,9 @@ Transforms the `Option<T>` into a `Result<T, E>`, mapping `Some(v)` to `Ok(v)` a
 
 > **okOrElseAsync**\<`E`\>(`errF`): [`AsyncResult`](AsyncResult.md)\<`T`, `E`\>
 
-Defined in: [option.ts:147](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L147)
+Defined in: [types/option.ts:127](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L127)
 
-Async version of `okOrElse`. Converts the `Option<T>` to an `AsyncResult<T, E>`, mapping `Some(v)` to `Ok(v)` and `None` to `Err(await errF())`.
+Async version of `okOrElse`.
 
 #### Type Parameters
 
@@ -722,9 +795,9 @@ Async version of `okOrElse`. Converts the `Option<T>` to an `AsyncResult<T, E>`,
 
 > **or**\<`T2`\>(`optb`): [`Option`](../type-aliases/Option.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:190](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L190)
+Defined in: [types/option.ts:183](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L183)
 
-Returns the option if it contains a value, otherwise returns `optb`.
+Returns the option if it is `Some`, otherwise `optb`.
 
 ##### Type Parameters
 
@@ -746,7 +819,7 @@ Returns the option if it contains a value, otherwise returns `optb`.
 
 > **or**\<`T2`\>(`optb`): [`AsyncOption`](AsyncOption.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:191](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L191)
+Defined in: [types/option.ts:184](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L184)
 
 ##### Type Parameters
 
@@ -766,9 +839,39 @@ Defined in: [option.ts:191](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 #### Call Signature
 
+> **or**\<`Self`, `Other`\>(`this`, `optb`): `OrOption`\<`Self`, `Other`\>
+
+Defined in: [types/option.ts:185](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L185)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `OptionOperand`
+
+###### Other
+
+`Other` *extends* `OptionOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### optb
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`OrOption`\<`Self`, `Other`\>
+
+#### Call Signature
+
 > **or**\<`T2`\>(`optb`): [`Option`](../type-aliases/Option.md)\<`T` \| `T2`\> \| [`AsyncOption`](AsyncOption.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:192](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L192)
+Defined in: [types/option.ts:189](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L189)
 
 ##### Type Parameters
 
@@ -792,9 +895,9 @@ Defined in: [option.ts:192](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 > **orElse**\<`T2`\>(`f`): [`Option`](../type-aliases/Option.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:199](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L199)
+Defined in: [types/option.ts:196](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L196)
 
-Returns the option if it contains a value, otherwise calls `f` and returns the result.
+Returns the option if it is `Some`, otherwise calls `f`.
 
 #### Type Parameters
 
@@ -818,9 +921,9 @@ Returns the option if it contains a value, otherwise calls `f` and returns the r
 
 > **orElseAsync**\<`T2`\>(`f`): [`AsyncOption`](AsyncOption.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:204](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L204)
+Defined in: [types/option.ts:201](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L201)
 
-Async version of `orElse`. Returns the option if it contains a value, otherwise calls async `f` and returns the result.
+Async version of `orElse`.
 
 #### Type Parameters
 
@@ -844,9 +947,9 @@ Async version of `orElse`. Returns the option if it contains a value, otherwise 
 
 > **replace**(`value`): [`Option`](../type-aliases/Option.md)\<`T`\>
 
-Defined in: [option.ts:248](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L248)
+Defined in: [types/option.ts:249](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L249)
 
-Sets the option to `Some(value)` and returns its previous state as an `Option`.
+Sets the option to `Some(value)` and returns its previous state.
 
 #### Parameters
 
@@ -864,9 +967,9 @@ Sets the option to `Some(value)` and returns its previous state as an `Option`.
 
 > **take**(): [`Option`](../type-aliases/Option.md)\<`T`\>
 
-Defined in: [option.ts:238](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L238)
+Defined in: [types/option.ts:239](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L239)
 
-Takes the value out of the option, leaving a `None` in its place.
+Sets the option to `None` and returns its previous state.
 
 #### Returns
 
@@ -878,9 +981,9 @@ Takes the value out of the option, leaving a `None` in its place.
 
 > **takeIf**(`predicate`): [`Option`](../type-aliases/Option.md)\<`T`\>
 
-Defined in: [option.ts:243](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L243)
+Defined in: [types/option.ts:244](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L244)
 
-Takes the value out of the option, but only if the predicate evaluates to `true` on the value.
+Same as `take` if `predicate` returns `true` for the value. Otherwise returns `None`.
 
 #### Parameters
 
@@ -898,7 +1001,7 @@ Takes the value out of the option, but only if the predicate evaluates to `true`
 
 > **toString**(): `string`
 
-Defined in: [option.ts:44](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L44)
+Defined in: [types/option.ts:24](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L24)
 
 #### Returns
 
@@ -910,9 +1013,7 @@ Defined in: [option.ts:44](https://github.com/madkarmaa/results-ts/blob/c58f1a23
 
 > **transpose**\<`T`, `E`\>(`this`): [`Result`](../type-aliases/Result.md)\<[`Option`](../type-aliases/Option.md)\<`T`\>, `E`\>
 
-Defined in: [option.ts:265](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L265)
-
-Transposes an `Option` of a `Result` into a `Result` of an `Option`.
+Defined in: [types/option.ts:264](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L264)
 
 Converts `Some(Ok(value))` to `Ok(Some(value))`, `Some(Err(error))` to
 `Err(error)`, and `None` to `Ok(None)`.
@@ -947,9 +1048,9 @@ Converts `Some(Ok(value))` to `Ok(Some(value))`, `Some(Err(error))` to
 
 > **unwrap**(): `T`
 
-Defined in: [option.ts:79](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L79)
+Defined in: [types/option.ts:59](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L59)
 
-Returns the contained `Some` value.
+Returns the `Some` value.
 
 #### Returns
 
@@ -965,9 +1066,9 @@ Returns the contained `Some` value.
 
 > **unwrapOr**(`defaultVal`): `T`
 
-Defined in: [option.ts:84](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L84)
+Defined in: [types/option.ts:64](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L64)
 
-Returns the contained `Some` value or a provided default.
+Returns the `Some` value, or `defaultVal` on `None`.
 
 #### Parameters
 
@@ -985,9 +1086,9 @@ Returns the contained `Some` value or a provided default.
 
 > **unwrapOrElse**(`f`): `T`
 
-Defined in: [option.ts:89](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L89)
+Defined in: [types/option.ts:69](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L69)
 
-Returns the contained `Some` value, or calls `f` on `None`.
+Returns the `Some` value, or calls `f` on `None`.
 
 #### Parameters
 
@@ -1005,9 +1106,9 @@ Returns the contained `Some` value, or calls `f` on `None`.
 
 > **unwrapOrElseAsync**(`f`): `Promise`\<`T`\>
 
-Defined in: [option.ts:94](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L94)
+Defined in: [types/option.ts:74](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L74)
 
-Returns the `Some` value, or awaits `f` on `None`.
+Async version of `unwrapOrElse`.
 
 #### Parameters
 
@@ -1025,11 +1126,9 @@ Returns the `Some` value, or awaits `f` on `None`.
 
 > **unzip**\<`T`, `U`\>(`this`): \[[`Option`](../type-aliases/Option.md)\<`T`\>, [`Option`](../type-aliases/Option.md)\<`U`\>\]
 
-Defined in: [option.ts:283](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L283)
+Defined in: [types/option.ts:282](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L282)
 
-Unzips an `Option` containing a tuple of two values.
-
-Returns `[Some(a), Some(b)]` for `Some([a, b])`, or `[None, None]` for `None`.
+Converts `Some([a, b])` to `[Some(a), Some(b)]`, and `None` to `[None, None]`.
 
 #### Type Parameters
 
@@ -1059,9 +1158,9 @@ Returns `[Some(a), Some(b)]` for `Some([a, b])`, or `[None, None]` for `None`.
 
 > **xor**\<`T2`\>(`optb`): [`Option`](../type-aliases/Option.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:209](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L209)
+Defined in: [types/option.ts:206](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L206)
 
-Returns `Some` if exactly one of `this`, `optb` is `Some`, otherwise returns `None`.
+Returns the `Some` option if the other one is `None`, otherwise `None`.
 
 ##### Type Parameters
 
@@ -1083,7 +1182,7 @@ Returns `Some` if exactly one of `this`, `optb` is `Some`, otherwise returns `No
 
 > **xor**\<`T2`\>(`optb`): [`AsyncOption`](AsyncOption.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:210](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L210)
+Defined in: [types/option.ts:207](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L207)
 
 ##### Type Parameters
 
@@ -1103,9 +1202,39 @@ Defined in: [option.ts:210](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 #### Call Signature
 
+> **xor**\<`Self`, `Other`\>(`this`, `optb`): `OrOption`\<`Self`, `Other`\>
+
+Defined in: [types/option.ts:208](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L208)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `OptionOperand`
+
+###### Other
+
+`Other` *extends* `OptionOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### optb
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`OrOption`\<`Self`, `Other`\>
+
+#### Call Signature
+
 > **xor**\<`T2`\>(`optb`): [`Option`](../type-aliases/Option.md)\<`T` \| `T2`\> \| [`AsyncOption`](AsyncOption.md)\<`T` \| `T2`\>
 
-Defined in: [option.ts:211](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L211)
+Defined in: [types/option.ts:212](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L212)
 
 ##### Type Parameters
 
@@ -1131,11 +1260,9 @@ Defined in: [option.ts:211](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 > **zip**\<`U`\>(`other`): [`Option`](../type-aliases/Option.md)\<\[`T`, `U`\]\>
 
-Defined in: [option.ts:272](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L272)
+Defined in: [types/option.ts:269](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L269)
 
-Combines two options into an option containing a tuple of their values.
-
-Returns `Some([a, b])` if both options are `Some`, otherwise returns `None`.
+Returns `Some([a, b])` if both options are `Some`, otherwise `None`.
 
 ##### Type Parameters
 
@@ -1157,7 +1284,7 @@ Returns `Some([a, b])` if both options are `Some`, otherwise returns `None`.
 
 > **zip**\<`U`\>(`other`): [`AsyncOption`](AsyncOption.md)\<\[`T`, `U`\]\>
 
-Defined in: [option.ts:273](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L273)
+Defined in: [types/option.ts:270](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L270)
 
 ##### Type Parameters
 
@@ -1177,9 +1304,39 @@ Defined in: [option.ts:273](https://github.com/madkarmaa/results-ts/blob/c58f1a2
 
 #### Call Signature
 
+> **zip**\<`Self`, `Other`\>(`this`, `other`): `ZipOption`\<`Self`, `Other`\>
+
+Defined in: [types/option.ts:271](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L271)
+
+##### Type Parameters
+
+###### Self
+
+`Self` *extends* `OptionOperand`
+
+###### Other
+
+`Other` *extends* `OptionOperand`
+
+##### Parameters
+
+###### this
+
+`Self`
+
+###### other
+
+`NotAny`\<`Other`\>
+
+##### Returns
+
+`ZipOption`\<`Self`, `Other`\>
+
+#### Call Signature
+
 > **zip**\<`U`\>(`other`): [`Option`](../type-aliases/Option.md)\<\[`T`, `U`\]\> \| [`AsyncOption`](AsyncOption.md)\<\[`T`, `U`\]\>
 
-Defined in: [option.ts:274](https://github.com/madkarmaa/results-ts/blob/c58f1a23b90448049621e08e35753ac39e638895/src/option.ts#L274)
+Defined in: [types/option.ts:275](https://github.com/madkarmaa/results-ts/blob/386f482a7871556bffe86f6a43790d7c63ef7488/src/types/option.ts#L275)
 
 ##### Type Parameters
 
